@@ -114,6 +114,7 @@ final class ServerLink {
 
     private static void relayTick(Minecraft mc) {
         if (room == null || active && !viaRelay) return;
+        RelayLink.tick();
         long now = System.currentTimeMillis();
         boolean want = RainiumClient.ASSETS.editable().relay && !RelayLink.url().isEmpty();
         if (!want) {

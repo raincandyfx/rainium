@@ -1,0 +1,67 @@
+name: Relay (Cloudflare Worker)
+
+# Tests the relay Worker (worker/) on every push that touches it, and deploys it to Cloudflare from main.
+# Deploying needs two repository secrets, set once (see worker/README.md):
+#   CLOUDFLARE_API_TOKEN   an API token made from the "Edit Cloudflare Workers" template
+#   CLOUDFLARE_ACCOUNT_ID  the account ID shown in the Cloudflare dashboard
+# Without them the Worker is still tested, just not deployed.
+on:
+  push:
+    branches: [main, 'dev/**']
+    paths: ['worker/**', 'tools/workertest/**', 'src/main/java/io/github/raincandyfx/rainium/NetProtocol.java',
+            'src/main/java/io/github/raincandyfx/rainium/RelayProtocol.java', '.github/workflows/worker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test the Worker against the mod's own protocol
+        shell: bash
+        run: |
+          D=src/main/java/io/github/raincandyfx/rainium
+          mkdir -p out
+          javac -d out $D/NetProtocol.java $D/RelayProtocol.java tools/workertest/Vectors.java
+          java -cp out io.github.raincandyfx.rainium.Vectors > out/vectors.json
+          node --no-warnings tools/workertest/worker.test.mjs out/vectors.json
+
+      - name: Check for Cloudflare secrets
+        id: cf
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ] && [ "${{ github.ref }}" = "refs/heads/main" -o "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Not deploying the relay: it deploys from main once CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set."
+          fi
+
+      - name: Deploy to Cloudflare
+        if: steps.cf.outputs.deploy == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy

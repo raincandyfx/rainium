@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.6
+
+- **The relay now runs on Cloudflare Workers**, so there's nothing to host. It's on by default (**Settings > Multiplayer > Share without the server**). Players only ever connect to the relay, never to each other, so nobody's IP address is shown to other players.
+- Each server's room is a Cloudflare Durable Object. A room's outfits are deleted an hour after everyone leaves.
+- The self-hosted relay jar from 1.1.5 is gone.
+
 ## 1.1.5
 
 - **Cosmetics on servers without Rainium:** players with Rainium now see what each other show on themselves on any server, through the new **Rainium relay**, the way Online Emotes does it for Emotecraft. A few seconds after you join a server that doesn't run Rainium, Rainium joins that server's room on the relay; when the server runs Rainium itself, the relay isn't used and the server handles it.

@@ -142,28 +142,7 @@ public final class ServerCore {
 
     private Path dir() { return p.dataDir(); }
     private Path cosmeticsDir() { return dir().resolve("cosmetics"); }
-    private Path uploadsDir() { return uploads != null ? uploads : dir().resolve("uploads"); }
-    private Path uploads;   // a relay room's shared folder of uploaded outfits
-
-    // ------------------------------------------------------------------ as a relay room
-
-    /**
-     * Makes this a room of the Rainium relay instead of a server: these settings, uploaded outfits kept in
-     * the relay's shared folder (the relay tidies it, see {@link #inUse}), and nothing else on disk.
-     */
-    public void relayRoom(Config settings, Path sharedUploads) {
-        config = settings;
-        uploads = sharedUploads;
-    }
-
-    /** The outfits worn in here right now (the relay never deletes those). */
-    public Set<String> inUse() {
-        Set<String> out = new HashSet<>();
-        for (Session s : sessions.values()) if (!s.ownHash.isEmpty()) out.add(s.ownHash);
-        return out;
-    }
-
-    public int players() { return sessions.size(); }
+    private Path uploadsDir() { return dir().resolve("uploads"); }
 
     /** Reads config.json, grants.json and the cosmetics folder (creating them the first time). */
     public void load() {

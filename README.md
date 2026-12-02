@@ -255,10 +255,11 @@ Permission changes show within about ten seconds. On Fabric, LuckPerms is used t
 On a server that doesn't run Rainium, players with Rainium can still see what each other show on themselves. It works like Online Emotes: a few seconds after you join, Rainium connects to the **Rainium relay**, which puts everyone on the same server in one room and shares their looks the way a Rainium server in `own` mode does. As soon as a server turns out to run Rainium itself, the relay is dropped and the server handles everything.
 
 - **Only what's on yourself is shared.** Layers you set to show on other people stay your own view, as on Rainium servers. While the relay is connected, others are drawn with what they wear, not with your layers.
+- **Nobody sees your IP address.** Players never connect to each other, only to the relay, which runs on Cloudflare.
 - **Nobody can pretend to be you.** The relay checks your account the way a Minecraft server does, through Mojang's session server; your access token never leaves your game. Offline accounts can't use it.
 - **Settings > Multiplayer:** **Share without the server** (on by default), the **Relay** address (empty for Rainium's own), and its status.
 - **Not in singleplayer**, and not when you host a LAN world.
-- **Running your own relay:** `rainium-relay-<version>.jar` is attached to every release; see [relay/README.md](relay/README.md).
+- **The relay** is a Cloudflare Worker ([worker/](worker/README.md)). A server's outfits are deleted from it an hour after everyone leaves. If it can't be reached, Rainium works as it does without it.
 
 ## Updates
 
@@ -274,7 +275,7 @@ Rainium doesn't collect or send anything about you. Its only network requests ar
 
 On a server that runs Rainium in `own` mode, the layers you show on yourself (their settings, names, reactions, models and textures) are sent to that server and to the players there, so they can see them. Who else your layers show on, and any names in those lists, are never sent.
 
-On servers without Rainium, with **Share without the server** on, the same is sent to the Rainium relay and to the players with Rainium on that server, along with your account name and UUID (to check it's you) and a hash of the server's address (so the relay knows who's on the same server, without storing which server it is). The relay can see your IP address. Turn it off in **Settings > Multiplayer**. Nothing is sent in singleplayer.
+On servers without Rainium, with **Share without the server** on, the same is sent to the Rainium relay and to the players with Rainium on that server, along with your account name and UUID (to check it's you) and a hash of the server's address (so the relay knows who's on the same server, without storing which server it is). The relay (on Cloudflare) can see your IP address; other players can't. Turn it off in **Settings > Multiplayer**. Nothing is sent in singleplayer.
 
 When the editor shows a folder path, it replaces your computer's account name with your in-game name, so it's safe to share screenshots. You can choose a different name, or hide it entirely, in **Settings > Privacy**.
 

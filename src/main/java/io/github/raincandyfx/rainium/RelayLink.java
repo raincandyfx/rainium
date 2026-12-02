@@ -56,7 +56,7 @@ final class RelayLink {
         detail = "";
         URI uri;
         try {
-            uri = URI.create(url);
+            uri = URI.create(url.replaceAll("/+$", "") + "/room/" + room);
         } catch (IllegalArgumentException e) {
             fail(gen, State.FAILED, "bad address");
             return;
@@ -82,6 +82,20 @@ final class RelayLink {
         }
         state = State.OFF;
         detail = "";
+    }
+
+    private static long pingedAt;
+
+    /** Every tick: a keep-alive now and then (answered by the relay without waking the room). */
+    static synchronized void tick() {
+        WebSocket w = ws;
+        if (w == null || state != State.CONNECTED) return;
+        long now = System.currentTimeMillis();
+        if (now - pingedAt < 30_000 || inFlight.get() > 0) return;
+        pingedAt = now;
+        inFlight.incrementAndGet();
+        sending = sending.handle((a, b) -> null).thenCompose(x -> w.sendText("ping", true))
+            .whenComplete((a, b) -> inFlight.decrementAndGet());
     }
 
     /** Sends a message; false when too much is still on its way (try again next tick). */
