@@ -19,17 +19,19 @@ import java.util.UUID;
  * Every message is a plain byte array: one type byte, then its fields. It is the same on a Fabric
  * server and a Paper server (where it travels as a plugin message), so this class uses only Java.
  *
- * A worn outfit or cosmetic is a zip ("blob") named by the SHA-256 of its bytes. Blobs travel in
- * parts of at most {@link #PART} bytes each way, well under the game's 32 KiB limit for messages
- * sent by the client.
+ * Everything worn is a "blob" named by the SHA-256 of its bytes: a player's own outfit is a
+ * {@link Manifest} (their settings and the hashes of their files) and each file is a blob of its own;
+ * a server's cosmetic is a zip. Whoever already has a blob (by hash) is never sent it again. Blobs
+ * travel in parts of {@link #PART} bytes on the game's channel (under its 32 KiB limit for messages
+ * sent by the client), or {@link #RELAY_PART} bytes through the relay, where fewer messages is cheaper.
  */
 public final class NetProtocol {
     private NetProtocol() {}
 
     public static final String CHANNEL = "rainium:net";
-    public static final int VERSION = 2;
-    /** Bytes of blob in one part. */
-    public static final int PART = 28 * 1024;
+    public static final int VERSION = 3;
+    /** Bytes of blob in one part on the game's channel, and through the relay. */
+    public static final int PART = 28 * 1024, RELAY_PART = 240 * 1024;
     /** A blob is never bigger than this, whatever a server allows. */
     public static final int HARD_MAX_BLOB = 32 << 20;
 
@@ -140,7 +142,7 @@ public final class NetProtocol {
         DataInputStream in = body(m);
         String hash = in.readUTF();
         int index = in.readInt(), count = in.readInt(), size = in.readInt(), len = in.readInt();
-        if (len < 0 || len > PART) throw new IOException("part too big");
+        if (len < 0 || len > RELAY_PART) throw new IOException("part too big");
         byte[] data = in.readNBytes(len);
         if (data.length != len) throw new IOException("part cut short");
         return new Part(hash, index, count, size, data);
@@ -174,12 +176,12 @@ public final class NetProtocol {
         return true;
     }
 
-    /** A blob cut into messages of the given type (S_PART or C_PART). */
-    public static List<byte[]> split(byte type, String hash, byte[] data) {
-        int count = Math.max(1, (data.length + PART - 1) / PART);
+    /** A blob cut into messages of the given type (S_PART or C_PART), of PART or RELAY_PART bytes. */
+    public static List<byte[]> split(byte type, String hash, byte[] data, int partSize) {
+        int count = Math.max(1, (data.length + partSize - 1) / partSize);
         List<byte[]> out = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            int from = i * PART, to = Math.min(data.length, from + PART);
+            int from = i * partSize, to = Math.min(data.length, from + partSize);
             byte[] piece = java.util.Arrays.copyOfRange(data, from, to);
             out.add(part(type, new Part(hash, i, count, data.length, piece)));
         }
@@ -205,15 +207,15 @@ public final class NetProtocol {
         public byte[] add(Part p, long nowMs) {
             if (!isHash(p.hash())) return null;
             int size = p.size(), count = p.count();
-            int expect = Math.max(1, (size + PART - 1) / PART);
-            if (size < 0 || size > Math.min(maxBlob, HARD_MAX_BLOB) || count != expect || p.index() < 0 || p.index() >= count) { pending.remove(p.hash()); return null; }
+            int part = partSize(size, count);   // which of the two part sizes this blob was cut in
+            if (size < 0 || size > Math.min(maxBlob, HARD_MAX_BLOB) || part == 0 || p.index() < 0 || p.index() >= count) { pending.remove(p.hash()); return null; }
             Pending b = pending.get(p.hash());
             if (b == null) {
                 if (pending.size() >= maxPending) expireOldest();
                 b = new Pending(size, count);
                 pending.put(p.hash(), b);
             } else if (b.data.length != size || b.got.length != count) { pending.remove(p.hash()); return null; }
-            int from = p.index() * PART, len = Math.min(PART, size - from);
+            int from = p.index() * part, len = Math.min(part, size - from);
             if (p.data().length != len) { pending.remove(p.hash()); return null; }
             b.touched = nowMs;
             if (!b.got[p.index()]) {
@@ -224,6 +226,13 @@ public final class NetProtocol {
             if (b.left > 0) return null;
             pending.remove(p.hash());
             return hash(b.data).equals(p.hash()) ? b.data : null;
+        }
+
+        /** PART or RELAY_PART, whichever cuts a blob of this size into this many parts (0 for neither). */
+        static int partSize(int size, int count) {
+            if (count == Math.max(1, (size + PART - 1) / PART)) return PART;
+            if (count == Math.max(1, (size + RELAY_PART - 1) / RELAY_PART)) return RELAY_PART;
+            return 0;
         }
 
         /** Drops blobs that have had no part for a while. */

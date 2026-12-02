@@ -1,5 +1,5 @@
-# The Rainium relay on Cloudflare Workers (free plan). Deployed by .github/workflows/worker.yml;
-# see worker/README.md for the one-time setup.
+# The Rainium relay on Cloudflare Workers (free plan). Deployed by .github/workflows/worker.yml, which
+# creates the D1 database the first time and puts its id below; see worker/README.md.
 name = "rainium-relay"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
@@ -9,10 +9,19 @@ workers_dev = true
 name = "ROOMS"
 class_name = "Room"
 
-# SQLite-backed Durable Objects are the ones the free plan has
+# SQLite-backed Durable Objects are the ones the free plan has (rooms keep nothing in them)
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[d1_databases]]
+binding = "BLOBS"
+database_name = "rainium-blobs"
+database_id = "D1_DATABASE_ID"
+
+# once a day: clear out files nobody has worn for a month
+[triggers]
+crons = ["17 4 * * *"]
 
 [observability]
 enabled = false

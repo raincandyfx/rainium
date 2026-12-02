@@ -104,15 +104,17 @@ public final class ServerCore {
     private static final class Session {
         final UUID id;
         boolean rainium;                // has the mod and the channel
-        String ownHash = "";
-        int ownSize;
-        boolean ownReady, waitingUpload, toldNoUpload, toldTooBig, toldRules;
+        String ownHash = "";            // their outfit's manifest
+        int ownSize;                    // the manifest, then (once it's here) the manifest and its files together
+        Manifest manifest;              // once it's here
+        final Set<String> missing = new HashSet<>();   // blobs of their outfit this server still needs from them
+        boolean ownReady, toldNoUpload, toldTooBig, toldRules;
         String world = "";              // where they are, for the worlds with cosmetics off
         String welcomed = "";           // the mode and upload right the client was last told
         final ArrayDeque<byte[]> out = new ArrayDeque<>();
         long queuedBytes;
         final Set<String> queuedBlobs = new HashSet<>();
-        final NetProtocol.Assembler upload = new NetProtocol.Assembler(NetProtocol.HARD_MAX_BLOB, 1);
+        final NetProtocol.Assembler upload = new NetProtocol.Assembler(NetProtocol.HARD_MAX_BLOB, 4);
         List<NetProtocol.Worn> worn = List.of();
         Session(UUID id) { this.id = id; }
     }
@@ -126,11 +128,9 @@ public final class ServerCore {
     private final Set<UUID> locked = new HashSet<>();   // players whose own cosmetics are turned off here
     private final Map<String, String> displayNames = new TreeMap<>();   // cosmetic id -> the name players see (cosmetics.json)
     private final Set<String> everyone = new java.util.TreeSet<>();      // cosmetics every player wears
-    private final Map<String, Shape> shapes = new HashMap<>();          // what's in each uploaded outfit, read once
+    private final Map<String, Manifest> manifests = new HashMap<>();    // uploaded outfits, read once
     private final ArrayDeque<String> actions = new ArrayDeque<>();      // recent admin actions, newest last
 
-    /** What an uploaded outfit holds, for the upload rules. */
-    record Shape(int layers, boolean particles) {}
     private final Map<UUID, Session> sessions = new LinkedHashMap<>();
     private long ticks;
 
@@ -268,41 +268,25 @@ public final class ServerCore {
     /** The name players see for a cosmetic. */
     private String shown(String id) { return displayNames.getOrDefault(id, id); }
 
-    /** How many layers an uploaded outfit has and whether it has particles (read once per outfit; null if unreadable). */
-    Shape shape(String hash) {
+    /** An uploaded outfit's manifest (read once; null if it isn't here or can't be read). */
+    Manifest manifest(String hash) {
         if (hash.isEmpty()) return null;
-        Shape sh = shapes.get(hash);
-        if (sh != null) return sh;
-        Path f = uploadsDir().resolve(hash + ".zip");
-        if (!Files.isRegularFile(f)) return null;
-        sh = new Shape(Integer.MAX_VALUE, true);   // what can't be read counts as breaking every rule
-        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(Files.newInputStream(f))) {
-            java.util.zip.ZipEntry e;
-            while ((e = z.getNextEntry()) != null) {
-                boolean outfit = e.getName().equalsIgnoreCase("outfit.json"), set = e.getName().equalsIgnoreCase("set.json");
-                if (!outfit && !set) continue;
-                byte[] b = z.readNBytes(8 << 20);
-                Object root = Json.parse(new String(b, StandardCharsets.UTF_8));
-                Object layers = root instanceof Map<?, ?> rm ? (outfit ? (rm.get("config") instanceof Map<?, ?> c ? c.get("layers") : null) : rm.get("layers")) : null;
-                if (layers instanceof List<?> ls) {
-                    boolean particles = false;
-                    for (Object o : ls) if (o instanceof Map<?, ?> lm && lm.get("particles") != null) particles = true;
-                    sh = new Shape(ls.size(), particles);
-                }
-                break;
-            }
-        } catch (Exception ignored) { }
-        if (shapes.size() > 4096) shapes.clear();
-        shapes.put(hash, sh);
-        return sh;
+        Manifest m = manifests.get(hash);
+        if (m != null) return m;
+        byte[] b = blob(hash);
+        m = b == null ? null : Manifest.parse(b);
+        if (m == null) return null;
+        if (manifests.size() > 4096) manifests.clear();
+        manifests.put(hash, m);
+        return m;
     }
 
     /** Why an uploaded outfit breaks this server's rules, or null when it doesn't. */
     private String brokenRule(String hash) {
-        Shape sh = shape(hash);
-        if (sh == null) return null;
-        if (sh.layers() > config.maxLayers) return sh.layers() == Integer.MAX_VALUE ? "it couldn't be read" : "it has " + sh.layers() + " layers and the limit here is " + config.maxLayers;
-        if (sh.particles() && !config.ownParticles) return "particle layers aren't allowed here";
+        Manifest m = manifest(hash);
+        if (m == null) return "it couldn't be read";
+        if (m.layers() > config.maxLayers) return "it has " + m.layers() + " layers and the limit here is " + config.maxLayers;
+        if (m.particles() && !config.ownParticles) return "particle layers aren't allowed here";
         return null;
     }
 
@@ -329,11 +313,11 @@ public final class ServerCore {
         catch (IOException ignored) { }
     }
 
-    /** Keeps the folder of uploaded outfits under its size limit, oldest first (never one being worn). */
+    /** Keeps the folder of uploaded outfits under its size limit, oldest first (never one being worn or uploaded). */
     private void pruneUploads() {
         try {
             List<Path> files = new ArrayList<>();
-            try (DirectoryStream<Path> ds = Files.newDirectoryStream(uploadsDir(), "*.zip")) { for (Path f : ds) files.add(f); }
+            try (DirectoryStream<Path> ds = Files.newDirectoryStream(uploadsDir())) { for (Path f : ds) files.add(f); }
             long total = 0;
             Map<Path, Long> times = new HashMap<>();
             for (Path f : files) { total += Files.size(f); times.put(f, Files.getLastModifiedTime(f).toMillis()); }
@@ -341,11 +325,15 @@ public final class ServerCore {
             if (total <= limit) return;
             files.sort((a, b) -> Long.compare(times.get(a), times.get(b)));
             Set<String> inUse = new HashSet<>();
-            for (Session s : sessions.values()) if (!s.ownHash.isEmpty()) inUse.add(s.ownHash);
+            for (Session s : sessions.values()) {
+                if (s.ownHash.isEmpty()) continue;
+                inUse.add(s.ownHash);
+                inUse.addAll(s.missing);
+                if (s.manifest != null) for (Manifest.File f : s.manifest.files().values()) inUse.add(f.hash());
+            }
             for (Path f : files) {
                 if (total <= limit) break;
-                String h = f.getFileName().toString().replace(".zip", "");
-                if (inUse.contains(h)) continue;
+                if (inUse.contains(f.getFileName().toString().replace(".bin", ""))) continue;
                 total -= Files.size(f);
                 Files.deleteIfExists(f);
             }
@@ -353,6 +341,8 @@ public final class ServerCore {
             p.warn("[rainium] could not tidy the uploads folder: " + e.getMessage());
         }
     }
+
+    private Path stored(String hash) { return uploadsDir().resolve(hash + ".bin"); }
 
     // ------------------------------------------------------------------ players coming and going
 
@@ -423,11 +413,17 @@ public final class ServerCore {
         }
     }
 
+    /**
+     * A player says what they wear: the hash of their outfit's manifest. Whatever of it this server doesn't
+     * have yet (the manifest, then each file it lists) is asked for, once; everything else is kept from
+     * before, so a look that only changes settings costs one small manifest.
+     */
     private void outfit(Session s, NetProtocol.Outfit o) {
         String hash = o.hash();
         if (!hash.isEmpty() && !NetProtocol.isHash(hash)) return;
         s.upload.clear();
-        s.waitingUpload = false;
+        s.missing.clear();
+        s.manifest = null;
         s.ownHash = hash;
         s.ownSize = Math.max(0, o.size());
         s.ownReady = false;
@@ -440,65 +436,123 @@ public final class ServerCore {
             refresh(s.id, false);
             return;
         }
-        if (o.size() > config.maxOutfitKb << 10) {
-            if (!s.toldTooBig) queue(s, NetProtocol.notice("Your cosmetics are too big to share here (" + (o.size() >> 10) + " KB, the limit is " + config.maxOutfitKb + " KB). Others won't see them."));
-            s.toldTooBig = true;
-            refresh(s.id, false);
-            return;
-        }
-        Path f = uploadsDir().resolve(hash + ".zip");
-        if (Files.isRegularFile(f)) {
-            try { Files.setLastModifiedTime(f, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis())); } catch (IOException ignored) { }
-            s.ownReady = true;
-            refresh(s.id, false);
-            return;
-        }
-        s.waitingUpload = true;
-        queue(s, NetProtocol.need(hash));
+        if (o.size() > Manifest.MAX_BYTES) { tooBig(s, o.size()); return; }
+        if (Files.isRegularFile(stored(hash))) manifestHere(s);
+        else need(s, hash);
         refresh(s.id, false);
     }
 
+    /** The player's manifest is here: ask for the files it lists that aren't, or share it when all are. */
+    private void manifestHere(Session s) {
+        Manifest m = manifest(s.ownHash);
+        touch(s.ownHash);
+        if (m == null) { s.ownReady = true; return; }   // unreadable: brokenRule says so, once
+        s.manifest = m;
+        long total = s.ownSize + m.fileBytes();
+        s.ownSize = (int) Math.min(Integer.MAX_VALUE, total);
+        if (total > (long) config.maxOutfitKb << 10) { tooBig(s, total); return; }
+        for (Manifest.File f : m.files().values()) {
+            if (Files.isRegularFile(stored(f.hash()))) touch(f.hash());
+            else need(s, f.hash());
+        }
+        if (s.missing.isEmpty()) s.ownReady = true;
+    }
+
+    private void need(Session s, String hash) {
+        if (s.missing.add(hash)) queue(s, NetProtocol.need(hash));
+    }
+
+    private void tooBig(Session s, long size) {
+        if (!s.toldTooBig) queue(s, NetProtocol.notice("Your cosmetics are too big to share here (" + (size >> 10) + " KB, the limit is " + config.maxOutfitKb + " KB). Others won't see them."));
+        s.toldTooBig = true;
+        refresh(s.id, false);
+    }
+
+    /** Marks a stored blob as just used (the oldest unused go first when the folder is tidied). */
+    private void touch(String hash) {
+        try { Files.setLastModifiedTime(stored(hash), java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis())); } catch (IOException ignored) { }
+    }
+
     private void uploadPart(Session s, NetProtocol.Part part) {
-        if (!s.waitingUpload || !part.hash().equals(s.ownHash) || part.size() > config.maxOutfitKb << 10) return;
+        String h = part.hash();
+        if (!s.missing.contains(h)) return;
+        int allowed = h.equals(s.ownHash) ? Manifest.MAX_BYTES : s.manifest == null ? 0 : sizeOf(s.manifest, h);
+        if (part.size() > allowed || part.size() > config.maxOutfitKb << 10) return;
         byte[] whole = s.upload.add(part, System.currentTimeMillis());
         if (whole == null) return;
-        s.waitingUpload = false;
-        if (!isZip(whole)) return;
         try {
-            Path tmp = uploadsDir().resolve(s.ownHash + ".part");
+            Path tmp = uploadsDir().resolve(h + ".part");
             Files.write(tmp, whole);
-            Files.move(tmp, uploadsDir().resolve(s.ownHash + ".zip"), StandardCopyOption.REPLACE_EXISTING);
+            Files.move(tmp, stored(h), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             p.warn("[rainium] could not store an outfit: " + e.getMessage());
             return;
         }
-        s.ownReady = true;
+        s.missing.remove(h);
+        if (h.equals(s.ownHash)) manifestHere(s);
+        else if (s.missing.isEmpty() && s.manifest != null) s.ownReady = true;
         refresh(s.id, false);
         if (ticks % 20 == 0) pruneUploads();
     }
 
+    private static int sizeOf(Manifest m, String hash) {
+        for (Manifest.File f : m.files().values()) if (f.hash().equals(hash)) return f.size();
+        return 0;
+    }
+
+    /** Sends a blob somebody here wears (a manifest, one of its files, or a cosmetic) to a player who asked. */
     private void fetch(Session s, String hash) {
         if (!NetProtocol.isHash(hash) || s.queuedBlobs.contains(hash)) return;
         if (s.queuedBytes > 64L << 20) return;   // already sending this player plenty
-        boolean worn = false;
-        for (Session o : sessions.values()) for (NetProtocol.Worn w : o.worn) if (w.hash().equals(hash)) { worn = true; break; }
-        if (!worn) return;   // only what someone wears right now can be fetched
+        if (!worn(hash)) return;   // only what someone wears right now can be fetched
         byte[] data = blob(hash);
         if (data == null) return;
         s.queuedBlobs.add(hash);
-        for (byte[] m : NetProtocol.split(NetProtocol.S_PART, hash, data)) queue(s, m);
+        for (byte[] m : NetProtocol.split(NetProtocol.S_PART, hash, data, NetProtocol.PART)) queue(s, m);
+    }
+
+    private boolean worn(String hash) {
+        for (Session o : sessions.values()) {
+            for (NetProtocol.Worn w : o.worn) {
+                if (w.hash().equals(hash)) return true;
+                if (w.kind() == NetProtocol.KIND_OWN && o.manifest != null && w.hash().equals(o.ownHash))   // a file of a shared outfit
+                    for (Manifest.File f : o.manifest.files().values()) if (f.hash().equals(hash)) return true;
+            }
+        }
+        return false;
     }
 
     private byte[] blob(String hash) {
         try {
             Cosmetic c = byHash.get(hash);
-            Path f = c != null ? c.file() : uploadsDir().resolve(hash + ".zip");
+            Path f = c != null ? c.file() : stored(hash);
             if (!Files.isRegularFile(f)) return null;
             byte[] data = Files.readAllBytes(f);
             return NetProtocol.hash(data).equals(hash) ? data : null;
         } catch (IOException e) {
             return null;
         }
+    }
+
+    /** A player's outfit as a cosmetic zip (outfit.json and its files), for /rainiumserver install. */
+    private byte[] outfitZip(Session s) throws IOException {
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(bo)) {
+            Map<String, Object> root = new LinkedHashMap<>();
+            root.put("format", "rainium-outfit-1");
+            root.put("config", s.manifest.config());
+            z.putNextEntry(new java.util.zip.ZipEntry("outfit.json"));
+            z.write(JsonWriter.write(root).getBytes(StandardCharsets.UTF_8));
+            z.closeEntry();
+            for (Map.Entry<String, Manifest.File> e : s.manifest.files().entrySet()) {
+                byte[] b = blob(e.getValue().hash());
+                if (b == null) throw new IOException("a file of it is missing");
+                z.putNextEntry(new java.util.zip.ZipEntry(e.getKey()));
+                z.write(b);
+                z.closeEntry();
+            }
+        }
+        return bo.toByteArray();
     }
 
     // ------------------------------------------------------------------ who wears what
@@ -580,7 +634,7 @@ public final class ServerCore {
             long now = System.currentTimeMillis();
             for (Session s : sessions.values()) {
                 s.upload.expire(now, 60_000);
-                if (s.waitingUpload && !s.upload.receiving(s.ownHash) && ticks % 1200 == 0) s.waitingUpload = false;
+                if (ticks % 1200 == 0) for (String h : s.missing) if (!s.upload.receiving(h)) queue(s, NetProtocol.need(h));   // asked again, in case it was missed
             }
         }
         if (ticks % 20 == 0 && !config.worldsOff.isEmpty()) {   // moving between worlds: cosmetics go off or on
@@ -746,9 +800,9 @@ public final class ServerCore {
                 if (id.isEmpty()) { out.add("Cosmetic ids use letters, digits, - and _."); break; }
                 UUID who = target(args[2]);
                 Session s = who == null ? null : sessions.get(who);
-                if (s == null || s.ownHash.isEmpty() || !s.ownReady) { out.add((who == null ? args[2] : p.name(who)) + " isn't wearing an uploaded outfit of their own right now. They need Rainium, the 'own' mode and " + NODE_UPLOAD + "."); break; }
+                if (s == null || s.ownHash.isEmpty() || !s.ownReady || s.manifest == null) { out.add((who == null ? args[2] : p.name(who)) + " isn't wearing an uploaded outfit of their own right now. They need Rainium, the 'own' mode and " + NODE_UPLOAD + "."); break; }
                 try {
-                    Files.copy(uploadsDir().resolve(s.ownHash + ".zip"), cosmeticsDir().resolve(id + ".zip"), StandardCopyOption.REPLACE_EXISTING);
+                    Files.write(cosmeticsDir().resolve(id + ".zip"), outfitZip(s));
                 } catch (IOException e) { out.add("Could not copy it: " + e.getMessage()); break; }
                 loadCosmetics();
                 refreshAll();
@@ -862,8 +916,7 @@ public final class ServerCore {
             m.put("locked", locked.contains(s.id));
             m.put("world", s.world.isEmpty() ? String.valueOf(p.world(s.id)) : s.world);
             String own;
-            Shape sh = s.ownReady ? shape(s.ownHash) : null;
-            if (sh != null && sh.layers() != Integer.MAX_VALUE) m.put("layers", sh.layers());
+            if (s.manifest != null) m.put("layers", s.manifest.layers());
             if (inWorldOff(s)) own = "world_off";
             else if (!ownAllowed(s.id)) own = "off";
             else if (!config.ownOutfits) own = "private";

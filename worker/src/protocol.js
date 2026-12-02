@@ -1,10 +1,11 @@
 // Rainium's multiplayer messages in JavaScript, byte for byte the same as NetProtocol.java and
 // RelayProtocol.java (Java's DataOutputStream: big-endian numbers, writeUTF strings).
 
-export const NET_VERSION = 2;
+export const NET_VERSION = 3;
 export const RELAY_VERSION = 1;
-export const PART = 28 * 1024;
-export const MAX_MESSAGE = 64 * 1024;
+export const PART = 28 * 1024, RELAY_PART = 240 * 1024;
+export const MAX_MESSAGE = 256 * 1024;
+export const HARD_MAX_BLOB = 32 << 20;
 
 export const S_WELCOME = 1, S_WEARING = 2, S_PART = 3, S_NEED = 4, S_NOTICE = 5;
 export const C_HELLO = 1, C_OUTFIT = 2, C_PART = 3, C_FETCH = 4, C_ADMIN_OPEN = 5, C_ADMIN_RUN = 6;
@@ -68,12 +69,19 @@ export function part(type, hash, index, count, size, data) {
   return new Writer().byte(type).utf(hash).int(index).int(count).int(size).int(data.length).bytes(data).done();
 }
 
-/** A blob as S_PART messages. */
-export function split(hash, data) {
-  const count = Math.max(1, Math.ceil(data.length / PART));
+/** A blob as messages of this type, in parts of this size (RELAY_PART from the relay). */
+export function split(type, hash, data, partSize = RELAY_PART) {
+  const count = Math.max(1, Math.ceil(data.length / partSize));
   const out = [];
-  for (let i = 0; i < count; i++) out.push(part(S_PART, hash, i, count, data.length, data.subarray(i * PART, Math.min(data.length, (i + 1) * PART))));
+  for (let i = 0; i < count; i++) out.push(part(type, hash, i, count, data.length, data.subarray(i * partSize, Math.min(data.length, (i + 1) * partSize))));
   return out;
+}
+
+/** PART or RELAY_PART, whichever cuts a blob of this size into this many parts (0 for neither), as NetProtocol.Assembler. */
+export function partSize(size, count) {
+  if (count === Math.max(1, Math.ceil(size / PART))) return PART;
+  if (count === Math.max(1, Math.ceil(size / RELAY_PART))) return RELAY_PART;
+  return 0;
 }
 
 export const need = (hash) => new Writer().byte(S_NEED).utf(hash).done();
@@ -131,7 +139,7 @@ export function readOutfit(msg) { const r = body(msg); return { hash: r.utf(), s
 export function readPart(msg) {
   const r = body(msg);
   const hash = r.utf(), index = r.int(), count = r.int(), size = r.int(), len = r.int();
-  if (len < 0 || len > PART) throw new Error("part too big");
+  if (len < 0 || len > RELAY_PART) throw new Error("part too big");
   return { hash, index, count, size, data: r.bytes(len) };
 }
 export const readHash = (msg) => body(msg).utf();
@@ -146,6 +154,32 @@ export function readWearing(msg) {
 export const readChallenge = (msg) => { const r = body(msg); return { version: r.int(), serverId: r.utf(), relayName: r.utf() }; };
 export const readDenied = (msg) => body(msg).utf();
 export const readNotice = (msg) => body(msg).utf();
+
+// ------------------------------------------------------------------ manifests (Manifest.java)
+
+export const MANIFEST_FORMAT = "rainium-outfit-2", MANIFEST_MAX_FILES = 256, MANIFEST_MAX_BYTES = 256 * 1024;
+
+/** A player's outfit manifest: {layers, particles, files: [{name, hash, size}]}, or null if it isn't a valid one. */
+export function parseManifest(bytes) {
+  if (bytes.length === 0 || bytes.length > MANIFEST_MAX_BYTES || bytes[0] !== 0x7b) return null;
+  let root;
+  try { root = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); } catch (e) { return null; }
+  if (!root || root.format !== MANIFEST_FORMAT || !root.config || typeof root.config !== "object" || Array.isArray(root.config)) return null;
+  const files = [];
+  const fs = root.files || {};
+  if (typeof fs !== "object" || Array.isArray(fs)) return null;
+  const names = Object.keys(fs);
+  if (names.length > MANIFEST_MAX_FILES) return null;
+  for (const name of names) {
+    const f = fs[name];
+    if (!safeName(name) || !f || !isHash(f.hash) || !Number.isInteger(f.size) || f.size < 0 || f.size > HARD_MAX_BLOB) return null;
+    files.push({ name, hash: f.hash, size: f.size });
+  }
+  const layers = Array.isArray(root.config.layers) ? root.config.layers : [];
+  return { layers: layers.length, particles: layers.some((l) => l && l.particles != null), files };
+}
+
+const safeName = (n) => n.length > 0 && n.length <= 128 && !n.includes("/") && !n.includes("\\") && n !== "." && n !== "..";
 
 export const isHash = (s) => typeof s === "string" && /^[0-9a-f]{64}$/.test(s);
 export const isRoom = (s) => typeof s === "string" && /^[0-9a-f]{32}$/.test(s);

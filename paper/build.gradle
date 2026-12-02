@@ -28,6 +28,7 @@ sourceSets {
             srcDir '../src/main/java'
             include 'io/github/raincandyfx/rainium/NetProtocol.java'
             include 'io/github/raincandyfx/rainium/ServerCore.java'
+            include 'io/github/raincandyfx/rainium/Manifest.java'
             include 'io/github/raincandyfx/rainium/Json.java'
             include 'io/github/raincandyfx/rainium/JsonWriter.java'
             include 'io/github/raincandyfx/rainium/RainiumPaper.java'

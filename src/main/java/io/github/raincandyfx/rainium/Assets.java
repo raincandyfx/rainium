@@ -309,14 +309,30 @@ final class Assets {
         return zipPath;
     }
 
+    /** What you share with others: your outfit's manifest (and its hash), and the files it lists, by hash. */
+    record Shared(String hash, byte[] manifest, Map<String, Path> files) {
+        /** A blob of this outfit by hash (the manifest or one of its files), or null if it isn't one of them. */
+        byte[] blob(String h) throws IOException {
+            if (h.equals(hash)) return manifest;
+            Path f = files.get(h);
+            if (f == null) return null;
+            byte[] b = Files.readAllBytes(f);
+            return NetProtocol.hash(b).equals(h) ? b : null;   // changed on disk since: the next outfit will have it
+        }
+    }
+
+    private final Map<Path, String> fileHashes = new java.util.HashMap<>();   // "size/modified" + path -> hash, so files aren't hashed again
+
     /**
-     * What other players get on a server that runs Rainium: a zip with every switched-on layer that
-     * shows on you (who else a layer shows on stays private), its folders' motion and reactions, the
-     * physics settings, and the meshes and pictures they use. The same layers always give the same
-     * bytes, so an unchanged outfit isn't uploaded again. Null when nothing shows on you.
+     * What other players get on a server that runs Rainium, or through the relay: every switched-on layer
+     * that shows on you (who else a layer shows on stays private), its folders' motion and reactions, and
+     * the physics settings, as a {@link Manifest}, plus the meshes and pictures they use, each by its hash.
+     * The same layers always give the same manifest, so an unchanged outfit isn't sent again, and files are
+     * only ever sent to whoever doesn't have them yet. Lyrics and every other setting stay on your computer.
+     * Null when nothing shows on you.
      */
     @SuppressWarnings("unchecked")
-    synchronized byte[] outfitBlob(String myName) throws IOException {
+    synchronized Shared outfit(String myName) throws IOException {
         State st = state;
         if (st == null || !st.config().enabled) return null;
         LayerConfig cfg = st.config();
@@ -350,28 +366,23 @@ final class Assets {
             conf.put("folders", keep);
         }
         conf.put("layers", layers);
-        Map<String, Object> root = new LinkedHashMap<>();
-        root.put("format", "rainium-outfit-1");
-        root.put("config", conf);
-        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(bo)) {
-            putFixed(zos, "outfit.json", JsonWriter.write(root).getBytes(StandardCharsets.UTF_8));
-            for (Map.Entry<String, String> e : files.entrySet()) {
-                Path src = dir.resolve(e.getKey()).normalize();
-                if (!src.startsWith(dir) || !Files.isRegularFile(src)) continue;
-                putFixed(zos, e.getValue(), Files.readAllBytes(src));
+        Map<String, Manifest.File> refs = new LinkedHashMap<>();
+        Map<String, Path> byHash = new java.util.HashMap<>();
+        for (Map.Entry<String, String> e : files.entrySet()) {
+            Path src = dir.resolve(e.getKey()).normalize();
+            if (!src.startsWith(dir) || !Files.isRegularFile(src)) continue;
+            String key = Files.size(src) + "/" + Files.getLastModifiedTime(src).toMillis();
+            String h = fileHashes.get(src);
+            if (h == null || !h.startsWith(key + "#")) {
+                h = key + "#" + NetProtocol.hash(Files.readAllBytes(src));
+                fileHashes.put(src, h);
             }
+            String hash = h.substring(h.indexOf('#') + 1);
+            refs.put(e.getValue(), new Manifest.File(hash, (int) Files.size(src)));
+            byHash.put(hash, src);
         }
-        return bo.toByteArray();
-    }
-
-    /** A zip entry with a fixed date, so equal contents make equal zips. */
-    private static void putFixed(java.util.zip.ZipOutputStream zos, String name, byte[] data) throws IOException {
-        java.util.zip.ZipEntry ze = new java.util.zip.ZipEntry(name);
-        ze.setTime(315_532_800_000L);   // 1980-01-01
-        zos.putNextEntry(ze);
-        zos.write(data);
-        zos.closeEntry();
+        byte[] manifest = new Manifest(conf, refs).bytes();
+        return new Shared(NetProtocol.hash(manifest), manifest, byHash);
     }
 
     private static String zipName(Map<String, String> files, String path) {

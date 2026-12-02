@@ -30,8 +30,8 @@ public final class RelayProtocol {
     public static final int VERSION = 1;
     /** Relay messages use type bytes NetProtocol never does. */
     public static final byte R_CHALLENGE = 0x60, R_LOGIN = 0x61, R_READY = 0x62, R_DENIED = 0x63;
-    /** The largest message either side accepts (a NetProtocol part is 28 KB plus a header). */
-    public static final int MAX_MESSAGE = 64 * 1024;
+    /** The largest message either side accepts (a relay part is 240 KB plus a header). */
+    public static final int MAX_MESSAGE = 256 * 1024;
 
     public record Challenge(int version, String serverId, String relayName) {}
     public record Login(int version, String name, UUID id, String room, String modVersion) {}

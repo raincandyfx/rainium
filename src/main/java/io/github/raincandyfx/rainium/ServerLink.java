@@ -15,9 +15,11 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * The client's side of a server that runs Rainium (Fabric mod or Paper plugin). Once the server says
- * hello, this sends what you wear on yourself (see {@link Assets#outfitBlob}) when the server asks for
- * it, and fetches what everyone else wears, so {@link MeshRenderLayer} can draw each player's own
- * cosmetics on them.
+ * hello, this says what you wear on yourself (the hash of its {@link Manifest}, see {@link Assets#outfit})
+ * and sends whichever of its blobs the server doesn't have yet, and fetches what everyone else wears that
+ * isn't on this computer already, so {@link MeshRenderLayer} can draw each player's own cosmetics on them.
+ * Only files are ever sent, each once: how a cosmetic moves and reacts is worked out on every computer
+ * from what the game shows of its wearer.
  *
  * <p>On a server without Rainium, the same messages go through the Rainium relay instead (see
  * {@link RelayLink}): a few seconds after joining, if the server hasn't said hello, this signs in to the
@@ -32,13 +34,12 @@ final class ServerLink {
     private static boolean canUpload, ownAllowed = true, admin, toldLocked;
     private static java.util.Map<String, Object> adminState;   // the admin panel's contents, from the server
     private static long adminAsked;
-    private static int maxOutfit;
     private static final Map<UUID, List<NetProtocol.Worn>> wearing = new HashMap<>();
     private static final ArrayDeque<byte[]> outbox = new ArrayDeque<>();
     private static final NetProtocol.Assembler downloads = new NetProtocol.Assembler(NetProtocol.HARD_MAX_BLOB, 8);
     private static final Map<String, Long> asked = new HashMap<>();
     private static String myHash = "";
-    private static byte[] myBlob;
+    private static Assets.Shared mine;   // what I wear, to answer the server's requests for its blobs
     private static Object lastState;
     private static long dirtySince;
     private static boolean building;
@@ -107,7 +108,7 @@ final class ServerLink {
         downloads.clear();
         asked.clear();
         myHash = "";
-        myBlob = null;
+        mine = null;
         lastState = null;
         RemoteOutfits.clear();
     }
@@ -195,7 +196,7 @@ final class ServerLink {
         downloads.clear();
         asked.clear();
         myHash = "";
-        myBlob = null;
+        mine = null;
         lastState = null;
         RemoteOutfits.clear();
     }
@@ -225,17 +226,16 @@ final class ServerLink {
                     active = true;
                     mode = w.mode();
                     canUpload = w.canUpload();
-                    maxOutfit = w.maxOutfitBytes();
                     admin = w.admin();
                     if (!w.ownAllowed() && !toldLocked) say(Component.translatable("rainium.server.own_off"));
                     if (w.ownAllowed() && toldLocked) say(Component.translatable("rainium.server.own_on"));
                     toldLocked = !w.ownAllowed();
                     ownAllowed = w.ownAllowed();
                     if (admin) requestAdmin(true);
-                    send(NetProtocol.hello(new NetProtocol.Hello(NetProtocol.VERSION, version())));
+                    if (!relayed) send(NetProtocol.hello(new NetProtocol.Hello(NetProtocol.VERSION, version())));   // the relay knows us already
                     lastState = null;   // build and announce my outfit (again, if the mode or my upload right changed)
                     myHash = "";
-                    myBlob = null;
+                    mine = null;
                     dirtySince = 0;
                     if (!told) {
                         told = true;
@@ -253,9 +253,10 @@ final class ServerLink {
                     byte[] whole = downloads.add(p, System.currentTimeMillis());
                     if (whole != null) { asked.remove(p.hash()); RemoteOutfits.store(p.hash(), whole); }
                 }
-                case NetProtocol.S_NEED -> {
+                case NetProtocol.S_NEED -> {   // the manifest, or one of my files the server (or relay) doesn't have yet
                     String h = NetProtocol.readHash(msg);
-                    if (h.equals(myHash) && myBlob != null) outbox.addAll(NetProtocol.split(NetProtocol.C_PART, h, myBlob));
+                    byte[] b = mine == null ? null : mine.blob(h);
+                    if (b != null) outbox.addAll(NetProtocol.split(NetProtocol.C_PART, h, b, viaRelay ? NetProtocol.RELAY_PART : NetProtocol.PART));
                 }
                 case NetProtocol.S_NOTICE -> say(Component.literal(NetProtocol.readNotice(msg).text()));
                 case NetProtocol.S_ADMIN -> {
@@ -272,8 +273,8 @@ final class ServerLink {
         }
     }
 
-    /** Asks for an outfit unless it's here or on its way. */
-    private static void want(String hash) {
+    /** Asks for a blob (an outfit, or a file of one) unless it's on this computer or on its way. */
+    static void want(String hash) {
         if (RemoteOutfits.have(hash) || downloads.receiving(hash)) return;
         Long t = asked.get(hash);
         if (t != null && System.currentTimeMillis() - t < 30_000) return;
@@ -287,25 +288,27 @@ final class ServerLink {
         if (mc.player != null) relayTick(mc);
         if (!active || mc.player == null) return;
         ticks++;
-        // my own outfit: rebuilt a second after the layers change, announced when it differs
+        // my own outfit: rebuilt two seconds after the layers change (not while an editor is open, so a
+        // session of tweaking is sent once, when it's done), announced only when it differs
         Object st = RainiumClient.ASSETS.current();
         if (st != lastState) { lastState = st; dirtySince = System.currentTimeMillis(); }
-        if (dirtySince != 0 && !building && System.currentTimeMillis() - dirtySince > 1000) {
+        boolean editing = mc.gui.screen() instanceof RainiumScreen || mc.gui.screen() instanceof ReactScreen;
+        if (editing && dirtySince != 0) dirtySince = System.currentTimeMillis();
+        if (dirtySince != 0 && !building && System.currentTimeMillis() - dirtySince > 2000) {
             dirtySince = 0;
             if (mode == NetProtocol.MODE_OWN && canUpload && ownAllowed) {
                 building = true;
                 String name = mc.player.getName().getString();
                 CompletableFuture.supplyAsync(() -> {
-                    try { return RainiumClient.ASSETS.outfitBlob(name); } catch (Exception e) { return null; }
-                }).thenAccept(blob -> mc.execute(() -> {
+                    try { return RainiumClient.ASSETS.outfit(name); } catch (Exception e) { return null; }
+                }).thenAccept(shared -> mc.execute(() -> {
                     building = false;
                     if (!active) return;
-                    String h = blob == null ? "" : NetProtocol.hash(blob);
+                    String h = shared == null ? "" : shared.hash();
                     if (h.equals(myHash)) return;
                     myHash = h;
-                    myBlob = blob;
-                    if (blob != null && blob.length > maxOutfit) Assets.LOG.info("[rainium] your outfit is " + (blob.length >> 10) + " KB, over this server's limit");
-                    send(NetProtocol.outfit(new NetProtocol.Outfit(h, blob == null ? 0 : blob.length)));
+                    mine = shared;
+                    send(NetProtocol.outfit(new NetProtocol.Outfit(h, shared == null ? 0 : shared.manifest().length)));
                 }));
             }
         }
@@ -317,6 +320,7 @@ final class ServerLink {
         if (ticks % 100 == 0) {
             downloads.expire(System.currentTimeMillis(), 30_000);
             for (List<NetProtocol.Worn> l : wearing.values()) for (NetProtocol.Worn w : l) want(w.hash());
+            for (String h : RemoteOutfits.missing()) want(h);   // files of outfits that are here but incomplete
             RemoteOutfits.tidy();
         }
     }

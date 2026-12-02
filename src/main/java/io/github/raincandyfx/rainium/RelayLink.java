@@ -86,7 +86,7 @@ final class RelayLink {
 
     private static long pingedAt;
 
-    /** Every tick: a keep-alive now and then (answered by the relay without waking the room). */
+    /** Every tick: a keep-alive now and then (a WebSocket ping: Cloudflare answers it, free, without waking the room). */
     static synchronized void tick() {
         WebSocket w = ws;
         if (w == null || state != State.CONNECTED) return;
@@ -94,7 +94,7 @@ final class RelayLink {
         if (now - pingedAt < 30_000 || inFlight.get() > 0) return;
         pingedAt = now;
         inFlight.incrementAndGet();
-        sending = sending.handle((a, b) -> null).thenCompose(x -> w.sendText("ping", true))
+        sending = sending.handle((a, b) -> null).thenCompose(x -> w.sendPing(ByteBuffer.allocate(0)))
             .whenComplete((a, b) -> inFlight.decrementAndGet());
     }
 

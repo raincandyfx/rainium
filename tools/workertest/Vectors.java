@@ -29,6 +29,15 @@ public final class Vectors {
         put(b, "outfit", NetProtocol.outfit(new NetProtocol.Outfit(h, 70000)));
         put(b, "fetch", NetProtocol.fetch(h));
         put(b, "c_part", NetProtocol.part(NetProtocol.C_PART, new NetProtocol.Part(h, 0, 1, 3, new byte[] {9, 8, 7})));
+        byte[] bigBlob = new byte[300_000];
+        for (int i = 0; i < bigBlob.length; i++) bigBlob[i] = (byte) (i * 31);
+        List<byte[]> rp = NetProtocol.split(NetProtocol.S_PART, NetProtocol.hash(bigBlob), bigBlob, NetProtocol.RELAY_PART);
+        put(b, "relay_part_1", rp.get(1));
+        put(b, "relay_parts", new byte[] {(byte) rp.size()});
+        java.util.Map<String, Manifest.File> files = new java.util.LinkedHashMap<>();
+        files.put("wings.json", new Manifest.File(h, 1234));
+        @SuppressWarnings("unchecked") java.util.Map<String, Object> config = (java.util.Map<String, Object>) Json.parse("{\"enabled\":true,\"layers\":[{\"label\":\"wings\",\"mesh\":\"wings.json\"},{\"label\":\"sparks\",\"particles\":{}}]}");
+        put(b, "manifest", new Manifest(config, files).bytes());
         b.setLength(b.length() - 2);
         System.out.println(b.append("\n}"));
     }

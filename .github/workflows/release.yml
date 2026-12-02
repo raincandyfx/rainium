@@ -79,6 +79,14 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Multiplayer tests (server logic and protocol, no game needed)
+        shell: bash
+        run: |
+          D=src/main/java/io/github/raincandyfx/rainium
+          mkdir -p nettest-out
+          javac -d nettest-out $D/NetProtocol.java $D/ServerCore.java $D/Manifest.java $D/Json.java $D/JsonWriter.java tools/nettest/NetTest.java
+          java -cp nettest-out io.github.raincandyfx.rainium.NetTest
+
       - name: Build the Paper plugin
         shell: bash
         run: |

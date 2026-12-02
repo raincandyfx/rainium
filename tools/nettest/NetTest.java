@@ -5,7 +5,7 @@ import java.util.*;
 
 /**
  * Offline checks for the multiplayer protocol and server logic (no game needed). From the repo root:
- *   javac -d /tmp/nt src/main/java/io/github/raincandyfx/rainium/{NetProtocol,ServerCore,Json,JsonWriter}.java tools/nettest/NetTest.java
+ *   javac -d /tmp/nt src/main/java/io/github/raincandyfx/rainium/{NetProtocol,ServerCore,Manifest,Json,JsonWriter}.java tools/nettest/NetTest.java
  *   java -cp /tmp/nt io.github.raincandyfx.rainium.NetTest
  */
 public class NetTest {
@@ -41,11 +41,52 @@ public class NetTest {
         return bo.toByteArray();
     }
 
+    /** An outfit as the client shares it: its manifest and every blob, by hash. */
+    record Outfit(String hash, byte[] manifest, Map<String, byte[]> blobs) {
+        static Outfit of(String layersJson, Map<String, byte[]> files) {
+            Map<String, Manifest.File> refs = new LinkedHashMap<>();
+            Map<String, byte[]> blobs = new HashMap<>();
+            for (var e : files.entrySet()) { String h = NetProtocol.hash(e.getValue()); refs.put(e.getKey(), new Manifest.File(h, e.getValue().length)); blobs.put(h, e.getValue()); }
+            @SuppressWarnings("unchecked") Map<String, Object> config = (Map<String, Object>) Json.parse("{\"layers\":" + layersJson + "}");
+            byte[] m = new Manifest(config, refs).bytes();
+            String h = NetProtocol.hash(m);
+            blobs.put(h, m);
+            return new Outfit(h, m, blobs);
+        }
+    }
+
+    static byte[] random(int size, long seed) { byte[] b = new byte[size]; new Random(seed).nextBytes(b); return b; }
+
+    /** Announces an outfit and answers whatever the server asks for; returns the hashes it asked for. */
+    static List<String> wear(ServerCore core, Fake f, UUID u, Outfit o) throws Exception {
+        List<String> asked = new ArrayList<>();
+        core.received(u, NetProtocol.outfit(new NetProtocol.Outfit(o.hash(), o.manifest().length)));
+        for (int round = 0; round < 5; round++) {
+            core.tick();
+            List<String> now = new ArrayList<>();
+            for (byte[] m : f.take(u)) if (NetProtocol.type(m) == NetProtocol.S_NEED && o.blobs().containsKey(NetProtocol.readHash(m))) now.add(NetProtocol.readHash(m));   // a client ignores what isn't its
+            if (now.isEmpty()) break;
+            asked.addAll(now);
+            for (String h : now) for (byte[] p : NetProtocol.split(NetProtocol.C_PART, h, o.blobs().get(h), NetProtocol.PART)) core.received(u, p);
+        }
+        core.tick();
+        return asked;
+    }
+
+    /** Fetches a blob as a client would. */
+    static byte[] download(ServerCore core, Fake f, UUID u, String hash) throws Exception {
+        core.received(u, NetProtocol.fetch(hash));
+        for (int i = 0; i < 5; i++) core.tick();
+        var as = new NetProtocol.Assembler(1 << 22, 4); byte[] got = null;
+        for (byte[] m : f.take(u)) if (NetProtocol.type(m) == NetProtocol.S_PART) { byte[] r = as.add(NetProtocol.readPart(m), 0); if (r != null) got = r; }
+        return got;
+    }
+
     public static void main(String[] a) throws Exception {
         // split + assemble round trip, in a shuffled order, with a duplicate
         byte[] blob = zip(100_000, 1);
         String h = NetProtocol.hash(blob);
-        List<byte[]> parts = NetProtocol.split(NetProtocol.C_PART, h, blob);
+        List<byte[]> parts = NetProtocol.split(NetProtocol.C_PART, h, blob, NetProtocol.PART);
         check(parts.size() == (blob.length + NetProtocol.PART - 1) / NetProtocol.PART, "parts count");
         for (byte[] p : parts) check(p.length < 32767, "every part fits a client message");
         Collections.shuffle(parts, new Random(3));
@@ -55,14 +96,28 @@ public class NetTest {
         for (byte[] p : parts) { byte[] r = as.add(NetProtocol.readPart(p), 0); if (r != null) { got = r; done++; } }
         check(done == 1 && Arrays.equals(got, blob), "blob reassembled once");
         // a wrong hash is refused
-        List<byte[]> bad = NetProtocol.split(NetProtocol.C_PART, NetProtocol.hash(new byte[]{1}), blob);
+        List<byte[]> bad = NetProtocol.split(NetProtocol.C_PART, NetProtocol.hash(new byte[]{1}), blob, NetProtocol.PART);
         byte[] r2 = null; for (byte[] p : bad) { byte[] r = new NetProtocol.Assembler(1 << 20, 2).add(NetProtocol.readPart(p), 0); if (r != null) r2 = r; }
         var as2 = new NetProtocol.Assembler(1 << 20, 2); for (byte[] p : bad) { byte[] r = as2.add(NetProtocol.readPart(p), 0); if (r != null) r2 = r; }
         check(r2 == null, "hash mismatch refused");
         // over the size limit is refused
         var small = new NetProtocol.Assembler(1000, 2); byte[] r3 = null;
-        for (byte[] p : NetProtocol.split(NetProtocol.C_PART, h, blob)) { byte[] r = small.add(NetProtocol.readPart(p), 0); if (r != null) r3 = r; }
+        for (byte[] p : NetProtocol.split(NetProtocol.C_PART, h, blob, NetProtocol.PART)) { byte[] r = small.add(NetProtocol.readPart(p), 0); if (r != null) r3 = r; }
         check(r3 == null, "too big refused");
+        // the relay's bigger parts: fewer messages, put back together by the same assembler
+        byte[] big = random(600_000, 5);
+        String bh = NetProtocol.hash(big);
+        List<byte[]> rparts = NetProtocol.split(NetProtocol.S_PART, bh, big, NetProtocol.RELAY_PART);
+        var ras = new NetProtocol.Assembler(1 << 22, 2); byte[] rgot = null;
+        Collections.reverse(rparts);
+        for (byte[] p : rparts) { byte[] r = ras.add(NetProtocol.readPart(p), 0); if (r != null) rgot = r; }
+        check(rparts.size() == 3 && Arrays.equals(rgot, big), "relay-sized parts (3 instead of 22)");
+        // manifests
+        Outfit mo = Outfit.of("[{\"label\":\"cape\",\"texture\":\"cape.png\"}]", Map.of("cape.png", random(10, 1)));
+        Manifest pmf = Manifest.parse(mo.manifest());
+        check(pmf != null && pmf.files().size() == 1 && pmf.layers() == 1 && !pmf.particles() && Arrays.equals(pmf.bytes(), mo.manifest()), "manifest round trip");
+        check(Manifest.parse("{\"format\":\"rainium-outfit-2\",\"config\":{},\"files\":{\"../x\":{\"hash\":\"%s\",\"size\":1}}}".formatted("a".repeat(64)).getBytes()) == null, "manifest with a path in a name refused");
+        check(Manifest.parse("not json".getBytes()) == null && Manifest.parse(blob) == null, "non-manifests refused");
         // messages round trip
         var w = new NetProtocol.Wearing(UUID.randomUUID(), List.of(new NetProtocol.Worn(NetProtocol.KIND_SERVER, h, 5, "halo")));
         check(NetProtocol.readWearing(NetProtocol.wearing(w)).equals(w), "wearing round trip");
@@ -88,26 +143,42 @@ public class NetTest {
         List<byte[]> am = f.take(alice);
         check(!am.isEmpty() && NetProtocol.type(am.get(0)) == NetProtocol.S_WELCOME, "welcome first");
         check(f.take(carl).isEmpty(), "nothing sent to a player without Rainium");
-        // alice uploads her outfit
-        byte[] outfit = zip(70_000, 9);
-        String oh = NetProtocol.hash(outfit);
-        core.received(alice, NetProtocol.outfit(new NetProtocol.Outfit(oh, outfit.length)));
-        core.tick();
-        am = f.take(alice);
-        check(am.stream().anyMatch(m -> NetProtocol.type(m) == NetProtocol.S_NEED), "server asks for the upload");
-        for (byte[] p : NetProtocol.split(NetProtocol.C_PART, oh, outfit)) core.received(alice, p);
-        core.tick();
-        check(Files.exists(dir.resolve("uploads/" + oh + ".zip")), "upload stored");
+        // alice shares her outfit: the manifest, then each file it lists
+        byte[] mesh = random(70_000, 9), cape = random(3000, 10);
+        Outfit outfit = Outfit.of("[{\"label\":\"wings\",\"mesh\":\"wings.json\",\"texture\":\"cape.png\"}]", Map.of("wings.json", mesh, "cape.png", cape));
+        String oh = outfit.hash();
+        List<String> asked = wear(core, f, alice, outfit);
+        check(asked.size() == 3 && asked.get(0).equals(oh), "server asks for the manifest, then its two files: " + asked.size());
+        check(Files.exists(dir.resolve("uploads/" + oh + ".bin")) && Files.exists(dir.resolve("uploads/" + NetProtocol.hash(mesh) + ".bin")), "blobs stored by hash");
         List<byte[]> bm = f.take(bob);
         NetProtocol.Wearing seen = null;
         for (byte[] m : bm) if (NetProtocol.type(m) == NetProtocol.S_WEARING) { var x = NetProtocol.readWearing(m); if (x.player().equals(alice)) seen = x; }
         check(seen != null && seen.worn().size() == 1 && seen.worn().get(0).hash().equals(oh) && seen.worn().get(0).kind() == NetProtocol.KIND_OWN, "bob is told what alice wears");
-        // bob fetches it
-        core.received(bob, NetProtocol.fetch(oh));
-        for (int i = 0; i < 5; i++) core.tick();
-        var bas = new NetProtocol.Assembler(1 << 20, 4); byte[] bgot = null;
-        for (byte[] m : f.take(bob)) if (NetProtocol.type(m) == NetProtocol.S_PART) { byte[] r = bas.add(NetProtocol.readPart(m), 0); if (r != null) bgot = r; }
-        check(Arrays.equals(bgot, outfit), "bob downloads alice's outfit");
+        // bob fetches the manifest and the files in it
+        check(Arrays.equals(download(core, f, bob, oh), outfit.manifest()), "bob downloads alice's manifest");
+        check(Arrays.equals(download(core, f, bob, NetProtocol.hash(mesh)), mesh) && Arrays.equals(download(core, f, bob, NetProtocol.hash(cape)), cape), "...and the files it lists");
+        // a new look that only changes settings: only the small manifest is sent again
+        Outfit tweaked = Outfit.of("[{\"label\":\"wings\",\"mesh\":\"wings.json\",\"texture\":\"cape.png\",\"scale\":1.2}]", Map.of("wings.json", mesh, "cape.png", cape));
+        List<String> asked2 = wear(core, f, alice, tweaked);
+        check(asked2.equals(List.of(tweaked.hash())), "a settings change uploads only the manifest");
+        // wearing the old look again: nothing at all is uploaded
+        check(wear(core, f, alice, outfit).isEmpty(), "a look the server has costs no upload");
+        // a new file: only that file
+        Outfit newCape = Outfit.of("[{\"label\":\"wings\",\"mesh\":\"wings.json\",\"texture\":\"cape.png\"}]", Map.of("wings.json", mesh, "cape.png", random(3000, 11)));
+        List<String> asked3 = wear(core, f, alice, newCape);
+        check(asked3.size() == 2 && !asked3.contains(NetProtocol.hash(mesh)), "a changed picture uploads the manifest and that picture, not the mesh");
+        wear(core, f, alice, outfit);
+        f.take(bob);
+        // a file bigger than its manifest says is refused
+        Outfit liar = Outfit.of("[]", Map.of("x.png", random(100, 12)));
+        core.received(alice, NetProtocol.outfit(new NetProtocol.Outfit(liar.hash(), liar.manifest().length)));
+        for (byte[] p : NetProtocol.split(NetProtocol.C_PART, liar.hash(), liar.manifest(), NetProtocol.PART)) core.received(alice, p);
+        byte[] fat = random(5000, 13);
+        for (byte[] p : NetProtocol.split(NetProtocol.C_PART, NetProtocol.hash(random(100, 12)), fat, NetProtocol.PART)) core.received(alice, p);
+        core.tick();
+        check(!Files.exists(dir.resolve("uploads/" + NetProtocol.hash(fat) + ".bin")), "a blob nobody asked for isn't stored");
+        wear(core, f, alice, outfit);
+        f.take(bob);
         // fetching something nobody wears is refused
         core.received(bob, NetProtocol.fetch(NetProtocol.hash(new byte[]{9})));
         core.tick();
@@ -152,6 +223,12 @@ public class NetTest {
         core.tick();
         out = core.command(null, new String[]{"install", "alices_wings", "Alice"});
         check(out.get(0).startsWith("Installed") && Files.exists(dir.resolve("cosmetics/alices_wings.zip")), "install from a player: " + out);
+        boolean zipOk = false;
+        try (var z = new java.util.zip.ZipInputStream(Files.newInputStream(dir.resolve("cosmetics/alices_wings.zip")))) {
+            Set<String> names = new HashSet<>(); for (var e = z.getNextEntry(); e != null; e = z.getNextEntry()) names.add(e.getName());
+            zipOk = names.equals(Set.of("outfit.json", "wings.json", "cape.png"));
+        }
+        check(zipOk, "the installed cosmetic is a zip of her settings and files");
         // locking a player's own cosmetics: they stop showing, and the client is told
         f.take(alice); f.take(bob);
         out = core.command(null, new String[]{"lock", "Alice"});
@@ -214,19 +291,12 @@ public class NetTest {
         core.command(null, new String[]{"set", "worlds_off", "-"});
         check(core.ownAllowed(alice), "back in a normal world, own cosmetics are allowed again");
         // upload rules: too many layers, particles
-        Path up = dir.resolve("uploads/" + oh + ".zip");
-        var bo2 = new java.io.ByteArrayOutputStream();
-        try (var z = new java.util.zip.ZipOutputStream(bo2)) {
-            z.putNextEntry(new java.util.zip.ZipEntry("outfit.json"));
-            z.write("{\"format\":\"rainium-outfit-1\",\"config\":{\"layers\":[{\"label\":\"a\"},{\"label\":\"b\",\"particles\":{}},{\"label\":\"c\"}]}}".getBytes());
-            z.closeEntry();
-        }
-        byte[] three = bo2.toByteArray();
+        byte[] three = Outfit.of("[{\"label\":\"a\"},{\"label\":\"b\",\"particles\":{}},{\"label\":\"c\"}]", Map.of()).manifest();
         String th = NetProtocol.hash(three);
         core.received(alice, NetProtocol.outfit(new NetProtocol.Outfit(th, three.length)));
-        for (byte[] p2 : NetProtocol.split(NetProtocol.C_PART, th, three)) core.received(alice, p2);
+        for (byte[] p2 : NetProtocol.split(NetProtocol.C_PART, th, three, NetProtocol.PART)) core.received(alice, p2);
         core.tick();
-        check(core.shape(th) != null && core.shape(th).layers() == 3 && core.shape(th).particles(), "an outfit's layers and particles are read");
+        check(core.manifest(th) != null && core.manifest(th).layers() == 3 && core.manifest(th).particles(), "an outfit's layers and particles are read");
         f.take(alice); f.take(bob);
         core.command(null, new String[]{"set", "own_particles", "false"});
         core.tick();

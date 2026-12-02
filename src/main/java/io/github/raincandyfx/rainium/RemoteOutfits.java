@@ -16,6 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,11 +29,13 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Outfits and cosmetics worn by other players on a Rainium server, ready to draw. Each is a zip
- * (an outfit from Rainium, or a set zip the server installed), kept on disk by its hash in
- * cache/servers/ so it's downloaded once, and turned into a render state like your own layers:
- * meshes parsed and pictures made into textures. Zips come from other people, so everything in
- * them is size-checked and only Rainium's own formats are read (mesh JSON and pictures).
+ * Outfits and cosmetics worn by other players (on a Rainium server or through the relay), ready to draw.
+ * Everything arrives as blobs named by their hash and is kept on disk in cache/blobs/, so whatever this
+ * computer has seen once, on any server, is never downloaded again: a player's outfit is a
+ * {@link Manifest} whose files are blobs of their own (only the ones not here are fetched), and a
+ * server's cosmetic is a zip. Each is turned into a render state like your own layers: meshes parsed and
+ * pictures made into textures. They come from other people, so everything is size-checked and only
+ * Rainium's own formats are read (mesh JSON and pictures).
  */
 final class RemoteOutfits {
     private RemoteOutfits() {}
@@ -46,6 +49,7 @@ final class RemoteOutfits {
     private static final Map<String, Loaded> loaded = new HashMap<>();
     private static int version;   // goes up whenever the set of loaded outfits changes
     private static final Set<String> loading = ConcurrentHashMap.newKeySet();
+    private static final Map<String, Set<String>> waiting = new HashMap<>();   // manifest -> its files not here yet
     private static final Map<String, Long> failed = new HashMap<>();
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "rainium-outfits");
@@ -53,25 +57,33 @@ final class RemoteOutfits {
         return t;
     });
 
-    private static Path cacheDir() { return RainiumClient.ASSETS.dir().resolve("cache").resolve("servers"); }
-    private static Path file(String hash) { return cacheDir().resolve(hash + ".zip"); }
+    private static Path cacheDir() { return RainiumClient.ASSETS.dir().resolve("cache").resolve("blobs"); }
+    private static Path file(String hash) { return cacheDir().resolve(hash); }
 
-    /** The outfit with this hash, or null while it's still being fetched or loaded (it is then started). */
+    /** The outfit with this hash, or null while it (or a file of it) is still being fetched or loaded. */
     static Assets.State state(String hash) {
         Loaded l = loaded.get(hash);
         if (l != null) return l.state();
-        if (!loading.contains(hash) && Files.isRegularFile(file(hash)) && !recentlyFailed(hash)) loadFromDisk(hash);
+        if (!loading.contains(hash) && !waiting.containsKey(hash) && Files.isRegularFile(file(hash)) && !recentlyFailed(hash)) loadFromDisk(hash);
         return null;
     }
 
-    /** Whether the outfit is here already (loaded, loading, or on disk): no need to download it. */
+    /** Whether a blob is here already (loaded, loading, or on disk): no need to download it. */
     static boolean have(String hash) {
         return loaded.containsKey(hash) || loading.contains(hash) || Files.isRegularFile(file(hash));
     }
 
-    /** A freshly downloaded outfit: kept on disk and loaded. */
+    /** Files of outfits that are here but not complete yet (to ask for again now and then). */
+    static Set<String> missing() {
+        Set<String> out = new HashSet<>();
+        for (Set<String> s : waiting.values()) out.addAll(s);
+        return out;
+    }
+
+    /** A freshly downloaded blob (on the game thread): kept on disk, then loaded if it's an outfit, or used to finish one. */
     static void store(String hash, byte[] data) {
-        loading.add(hash);
+        boolean outfit = ServerLink.wanted(hash);
+        if (outfit) loading.add(hash);
         WORKER.execute(() -> {
             try {
                 Files.createDirectories(cacheDir());
@@ -79,24 +91,45 @@ final class RemoteOutfits {
                 Files.write(tmp, data);
                 Files.move(tmp, file(hash), StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e) {
-                Assets.LOG.warn("[rainium] could not cache a downloaded outfit: " + e.getMessage());
+                Assets.LOG.warn("[rainium] could not cache a download: " + e.getMessage());
             }
-            decode(hash, data);
+            if (outfit) load(hash, data);
+            else Minecraft.getInstance().execute(() -> fileHere(hash));
         });
+    }
+
+    /** A file arrived: outfits that were only waiting for it are loaded. */
+    private static void fileHere(String hash) {
+        for (Iterator<Map.Entry<String, Set<String>>> it = waiting.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, Set<String>> e = it.next();
+            e.getValue().remove(hash);
+            if (!e.getValue().isEmpty()) continue;
+            it.remove();
+            loadFromDisk(e.getKey());
+        }
     }
 
     private static void loadFromDisk(String hash) {
         loading.add(hash);
         WORKER.execute(() -> {
             try {
-                byte[] data = Files.readAllBytes(file(hash));
-                if (!NetProtocol.hash(data).equals(hash)) { Files.deleteIfExists(file(hash)); throw new IOException("damaged cache file"); }
-                Files.setLastModifiedTime(file(hash), java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
-                decode(hash, data);
+                byte[] data = read(hash);
+                if (data == null) throw new IOException("damaged cache file");
+                load(hash, data);
             } catch (IOException e) {
                 fail(hash, e.getMessage());
             }
         });
+    }
+
+    /** A cached blob, checked against its hash (and marked as used, for trimming the cache); null if it's gone or damaged. */
+    private static byte[] read(String hash) throws IOException {
+        Path f = file(hash);
+        if (!Files.isRegularFile(f)) return null;
+        byte[] data = Files.readAllBytes(f);
+        if (!NetProtocol.hash(data).equals(hash)) { Files.deleteIfExists(f); return null; }
+        Files.setLastModifiedTime(f, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
+        return data;
     }
 
     private static boolean recentlyFailed(String hash) {
@@ -109,61 +142,95 @@ final class RemoteOutfits {
             loading.remove(hash);
             failed.put(hash, System.currentTimeMillis());
         });
-        Assets.LOG.warn("[rainium] an outfit from the server could not be used: " + why);
+        Assets.LOG.warn("[rainium] an outfit from another player or the server could not be used: " + why);
     }
 
-    // ------------------------------------------------------------------ reading a zip
+    // ------------------------------------------------------------------ reading an outfit
 
-    /** Off the render thread: reads the zip and parses its layers and meshes, then hands the pictures to the render thread. */
-    private static void decode(String hash, byte[] data) {
+    /** Off the render thread: an outfit's manifest (with its files from the cache) or a cosmetic zip, made ready to draw. */
+    private static void load(String hash, byte[] data) {
         try {
-            Map<String, byte[]> entries = unzip(data);
-            LayerConfig cfg = config(entries);
-            Map<String, Mesh> meshes = new HashMap<>();
-            List<LayerConfig.Layer> keep = new ArrayList<>();
-            Map<LayerConfig.Layer, Mesh.Group[]> groups = new LinkedHashMap<>();
-            for (LayerConfig.Layer l : cfg.layers) {
-                if (keep.size() >= MAX_LAYERS) break;
-                if (!cfg.isActive(l)) continue;
-                try {
-                    if (l.isParticles()) { groups.put(l, new Mesh.Group[0]); keep.add(l); continue; }
-                    if (l.mesh == null) continue;
-                    Mesh mesh = meshes.get(l.mesh);
-                    if (mesh == null) {
-                        byte[] mb = entries.get(key(l.mesh));
-                        if (mb == null) continue;
-                        mesh = Mesh.fromJson(Json.parse(new String(mb, StandardCharsets.UTF_8)));
-                        meshes.put(l.mesh, mesh);
-                    }
-                    List<Mesh.Group> gs = new ArrayList<>();
-                    if (l.groups == null) gs.addAll(mesh.groups.values());
-                    else for (String g : l.groups) { Mesh.Group mg = mesh.groups.get(g); if (mg != null) gs.add(mg); }
-                    if (gs.isEmpty()) continue;
-                    groups.put(l, gs.toArray(new Mesh.Group[0]));
-                    keep.add(l);
-                } catch (RuntimeException e) {
-                    // one broken layer doesn't stop the rest
-                }
+            if (ServerCore.isZip(data)) {
+                Map<String, byte[]> entries = unzip(data);
+                decode(hash, config(entries), entries);
+                return;
             }
-            // pictures, read here (still off the render thread)
-            Map<String, NativeImage> pictures = new HashMap<>();
-            for (LayerConfig.Layer l : keep) {
-                if (l.texture == null || LayerConfig.isResourceId(l.texture)) continue;
-                int deg = Math.round(Hue.normalize(l.hue));
-                String k = l.texture + "#" + deg;
-                if (pictures.containsKey(k)) continue;
-                byte[] png = entries.get(key(l.texture));
-                NativeImage img = png == null ? null : picture(png);
-                if (img != null) {
-                    Assets.fixGlowMask(img);
-                    if (deg != 0) Assets.shiftHue(img, deg);
-                }
-                pictures.put(k, img);
+            Manifest m = Manifest.parse(data);
+            if (m == null) throw new IOException("not an outfit");
+            Set<String> absent = new HashSet<>();
+            long total = 0;
+            for (Manifest.File f : m.files().values()) {
+                total += f.size();
+                if (f.size() > MAX_ENTRY || total > MAX_TOTAL) throw new IOException("too big");
+                if (!Files.isRegularFile(file(f.hash()))) absent.add(f.hash());
             }
-            Minecraft.getInstance().execute(() -> finish(hash, cfg, keep, groups, pictures));
+            if (!absent.isEmpty()) {   // fetch just the files this computer hasn't seen, then load
+                Minecraft.getInstance().execute(() -> {
+                    loading.remove(hash);
+                    waiting.put(hash, absent);
+                    for (String h : absent) ServerLink.want(h);
+                });
+                return;
+            }
+            Map<String, byte[]> entries = new HashMap<>();
+            for (Map.Entry<String, Manifest.File> e : m.files().entrySet()) {
+                byte[] b = read(e.getValue().hash());
+                if (b == null) {   // gone from the cache since: fetch it again
+                    Minecraft.getInstance().execute(() -> { loading.remove(hash); waiting.put(hash, new HashSet<>(Set.of(e.getValue().hash()))); ServerLink.want(e.getValue().hash()); });
+                    return;
+                }
+                entries.put(key(e.getKey()), b);
+            }
+            decode(hash, LayerConfig.fromJson(m.config()), entries);
         } catch (Exception e) {
             fail(hash, e.getMessage());
         }
+    }
+
+    /** Off the render thread: parses the layers and meshes, then hands the pictures to the render thread. */
+    private static void decode(String hash, LayerConfig cfg, Map<String, byte[]> entries) {
+        Map<String, Mesh> meshes = new HashMap<>();
+        List<LayerConfig.Layer> keep = new ArrayList<>();
+        Map<LayerConfig.Layer, Mesh.Group[]> groups = new LinkedHashMap<>();
+        for (LayerConfig.Layer l : cfg.layers) {
+            if (keep.size() >= MAX_LAYERS) break;
+            if (!cfg.isActive(l)) continue;
+            try {
+                if (l.isParticles()) { groups.put(l, new Mesh.Group[0]); keep.add(l); continue; }
+                if (l.mesh == null) continue;
+                Mesh mesh = meshes.get(l.mesh);
+                if (mesh == null) {
+                    byte[] mb = entries.get(key(l.mesh));
+                    if (mb == null) continue;
+                    mesh = Mesh.fromJson(Json.parse(new String(mb, StandardCharsets.UTF_8)));
+                    meshes.put(l.mesh, mesh);
+                }
+                List<Mesh.Group> gs = new ArrayList<>();
+                if (l.groups == null) gs.addAll(mesh.groups.values());
+                else for (String g : l.groups) { Mesh.Group mg = mesh.groups.get(g); if (mg != null) gs.add(mg); }
+                if (gs.isEmpty()) continue;
+                groups.put(l, gs.toArray(new Mesh.Group[0]));
+                keep.add(l);
+            } catch (RuntimeException e) {
+                // one broken layer doesn't stop the rest
+            }
+        }
+        // pictures, read here (still off the render thread)
+        Map<String, NativeImage> pictures = new HashMap<>();
+        for (LayerConfig.Layer l : keep) {
+            if (l.texture == null || LayerConfig.isResourceId(l.texture)) continue;
+            int deg = Math.round(Hue.normalize(l.hue));
+            String k = l.texture + "#" + deg;
+            if (pictures.containsKey(k)) continue;
+            byte[] png = entries.get(key(l.texture));
+            NativeImage img = png == null ? null : picture(png);
+            if (img != null) {
+                Assets.fixGlowMask(img);
+                if (deg != 0) Assets.shiftHue(img, deg);
+            }
+            pictures.put(k, img);
+        }
+        Minecraft.getInstance().execute(() -> finish(hash, cfg, keep, groups, pictures));
     }
 
     /** On the render thread: registers the textures and publishes the outfit. */
@@ -310,17 +377,21 @@ final class RemoteOutfits {
     /** Frees outfits nobody on the server wears any more. */
     static void tidy() {
         for (String h : new ArrayList<>(loaded.keySet())) if (!ServerLink.wanted(h)) release(h);
+        waiting.keySet().removeIf(h -> !ServerLink.wanted(h));
     }
 
     /** Left the server: frees everything, and trims the disk cache. */
     static void clear() {
         for (String h : new ArrayList<>(loaded.keySet())) release(h);
         failed.clear();
+        waiting.clear();
         WORKER.execute(RemoteOutfits::trimCache);
     }
 
     private static void trimCache() {
         try {
+            Path old = RainiumClient.ASSETS.dir().resolve("cache").resolve("servers");   // the zip cache before 1.1.6
+            if (Files.isDirectory(old)) try (var walk = Files.walk(old)) { walk.sorted(java.util.Comparator.reverseOrder()).forEach(f -> f.toFile().delete()); }
             if (!Files.isDirectory(cacheDir())) return;
             List<Path> files = new ArrayList<>();
             try (DirectoryStream<Path> ds = Files.newDirectoryStream(cacheDir())) { for (Path f : ds) files.add(f); }
