@@ -20,7 +20,6 @@ import java.util.function.IntPredicate;
 
 import static io.github.raincandyfx.rainium.LyricKit.DEG;
 import static io.github.raincandyfx.rainium.LyricKit.TAU;
-import static io.github.raincandyfx.rainium.LyricKit.a;
 import static io.github.raincandyfx.rainium.LyricKit.clamp;
 import static io.github.raincandyfx.rainium.LyricKit.fitSize;
 import static io.github.raincandyfx.rainium.LyricKit.glyphCount;

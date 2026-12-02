@@ -3,11 +3,9 @@ package io.github.raincandyfx.rainium;
 import io.github.raincandyfx.rainium.LyricKit.BB;
 import io.github.raincandyfx.rainium.LyricKit.E;
 import io.github.raincandyfx.rainium.LyricKit.Env;
-import io.github.raincandyfx.rainium.LyricKit.Item;
 import io.github.raincandyfx.rainium.LyricKit.Params;
 
 import java.awt.Color;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
@@ -17,7 +15,6 @@ import static io.github.raincandyfx.rainium.LyricLayouts.def;
 import static io.github.raincandyfx.rainium.LyricLayouts.fontPick;
 import static io.github.raincandyfx.rainium.LyricPaper.*;
 import static io.github.raincandyfx.rainium.LyricTypo.hair;
-import static io.github.raincandyfx.rainium.LyricTypo.lsz;
 
 /**
  * Playful, faux-3D and physical layouts: cubes, cylinders, flip cards, flags, ribbons, pendulums, piles, blocks, balloons, magnets,

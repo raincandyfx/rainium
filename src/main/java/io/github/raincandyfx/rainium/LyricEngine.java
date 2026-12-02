@@ -229,7 +229,6 @@ final class LyricEngine {
         this.title = title == null ? "" : title;
     }
 
-    int cutCount() { return cuts.size(); }
     List<Cut> cuts() { return cuts; }
 
     // ------------------------------------------------------------------ fonts and glyph shapes
@@ -265,14 +264,6 @@ final class LyricEngine {
             shapeCache.put(key, s);
         }
         return s;
-    }
-
-    private double adv(String ch, double size, boolean serif, boolean mono) { return shaped(ch, size, serif, mono).adv; }
-
-    private double width(String text, double size, boolean serif, boolean mono) {
-        double w = 0;
-        for (int i = 0; i < text.length(); i++) w += adv(text.substring(i, i + 1), size, serif, mono) + size * 0.02;
-        return w;
     }
 
     // ------------------------------------------------------------------ building the cuts from the lyrics

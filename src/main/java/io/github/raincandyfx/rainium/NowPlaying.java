@@ -24,7 +24,6 @@ final class NowPlaying {
     record Track(String title, String artist, String album, double length, double position, boolean playing, String player, long sampledNanos) {
         double positionNow() { return playing ? position + (System.nanoTime() - sampledNanos) / 1e9 : position; }
         String key() { return artist + "\u0001" + title; }
-        boolean sameSong(Track o) { return o != null && key().equals(o.key()); }
     }
 
     /** Which player to listen to: "any", "spotify" or a name the player typed. */

@@ -12,7 +12,6 @@ import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
@@ -495,11 +494,6 @@ final class LyricKit {
         }
 
         boolean inMain;
-
-        BB measureBox(Item it) {
-            Layout l = layoutText(it);
-            return new BB(it.x - l.W * it.sx / 2, it.y - l.H * it.sy / 2, it.x + l.W * it.sx / 2, it.y + l.H * it.sy / 2);
-        }
 
         private BB drawItem(Item it, Function<GL, State> fn) {
             if (it.text == null || it.text.isEmpty() || it.size <= 0.5) return null;

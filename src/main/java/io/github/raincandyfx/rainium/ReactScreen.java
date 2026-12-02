@@ -183,9 +183,6 @@ public final class ReactScreen extends Screen {
 
     private boolean targetIsParticles() { LayerConfig.Layer l = layer(); return l != null && l.isParticles(); }
 
-    /** For tests: save as the screen does. */
-    void save0() { save(); }
-
     private void save() {
         React.Graph g = graph();
         if (g != null && g.isEmpty() && g.enabled) {   // an empty graph isn't kept

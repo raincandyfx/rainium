@@ -150,7 +150,6 @@ public final class NetProtocol {
 
     public static String readHash(byte[] m) throws IOException { return body(m).readUTF(); }
     public static Notice readNotice(byte[] m) throws IOException { return new Notice(body(m).readUTF()); }
-    public static Hello readHello(byte[] m) throws IOException { DataInputStream in = body(m); return new Hello(in.readInt(), in.readUTF()); }
     public static Outfit readOutfit(byte[] m) throws IOException { DataInputStream in = body(m); return new Outfit(in.readUTF(), in.readInt()); }
 
     // ------------------------------------------------------------------ blobs

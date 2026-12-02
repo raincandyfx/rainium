@@ -45,13 +45,4 @@ final class LyricDelta {
         }
         return new LyricDelta(x0, x1, n == buf.length ? buf : java.util.Arrays.copyOf(buf, n), rows);
     }
-
-    /** Writes the changed spans into a picture of the same layout (what the texture upload does pixel by pixel). */
-    void applyTo(int[] picture, int w) {
-        int n = 0;
-        for (int y = 0; y < x0.length; y++) {
-            if (x0[y] < 0) continue;
-            for (int x = x0[y]; x < x1[y]; x++) picture[y * w * 2 + x] = data[n++];
-        }
-    }
 }

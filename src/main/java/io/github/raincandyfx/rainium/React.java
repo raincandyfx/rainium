@@ -1167,10 +1167,6 @@ final class React {
         synchronized (RUNS) { return RUNS.get(wearerKey + "|" + objKey); }
     }
 
-    static void forget(String objKeyPrefix) {
-        synchronized (RUNS) { RUNS.keySet().removeIf(k -> k.substring(k.indexOf('|') + 1).startsWith(objKeyPrefix)); }
-    }
-
     static String layerKey(LayerConfig.Layer l) { return "l:" + (l.folder == null ? "" : l.folder) + "/" + l.label; }
     static String folderKey(String folder) { return "f:" + folder; }
 }

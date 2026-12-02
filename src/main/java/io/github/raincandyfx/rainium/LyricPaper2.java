@@ -7,7 +7,6 @@ import io.github.raincandyfx.rainium.LyricKit.Item;
 import io.github.raincandyfx.rainium.LyricKit.Params;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.List;
 
 import static io.github.raincandyfx.rainium.LyricCompose.*;

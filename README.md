@@ -215,7 +215,14 @@ Put Rainium on the server too and players with Rainium see each other's cosmetic
 - **Fabric servers:** put the same `rainium-<version>+<minecraft>.jar` (and Fabric API) in the server's `mods` folder.
 - **Paper or Spigot servers:** put `rainium-paper-<version>.jar` from the release in the `plugins` folder.
 
-**What each player sees.** On these servers every player wears only what's *attached to them*: the layers they show on themselves, plus the cosmetics the server gave them. Layers you set to show on other people don't draw on them there (they're your own view, not theirs). Your layers are sent to the server once and then to other players when they meet you; an unchanged look isn't sent again.
+**What each player sees.** On these servers every player wears only what's *attached to them*: the layers they show on themselves, plus the cosmetics the server gave them. Layers you set to show on other people don't draw on them there (they're your own view, not theirs). 
+
+**What's sent, and how often.** Your look is sent as a small list of your settings plus your models and pictures, each by a fingerprint (hash). Every file is sent once: the server, the relay and other players keep what they've had by its hash, across servers and sessions.
+- A look that only changes settings (a colour, a size, a reaction) sends only that small list.
+- Changing one picture sends that picture.
+- Wearing a look again that you wore before sends nothing at all.
+- While the editor is open nothing is sent; your look goes out once, when you close it.
+- How cosmetics move (physics) and react is worked out on each player's computer from what the game shows of the wearer. None of that is sent, so nothing streams while you play. Lyrics are never sent at all.
 
 **Two modes**, set by the server:
 - `own` (the default): each player's own cosmetics, plus the server's.
@@ -248,7 +255,7 @@ Permission changes show within about ten seconds. On Fabric, LuckPerms is used t
 
 **Commands:** `/rainiumserver mode own|server`, `list`, `give <player> <id>`, `take <player> <id|all>`, `install <id> <player>`, `remove <id>`, `wearing <player>`, `lock|unlock <player>`, `giveall|takeall <id>`, `everyone <id> on|off`, `rename <id> <name>`, `set <setting> <value>`, `log`, `reload`.
 
-**Files** (in `config/rainium-server/` on Fabric, `plugins/Rainium/` on Paper): `config.json` (mode, `client_cosmetics`, `uploads_by_default`, `max_outfit_kb` = 2048, `max_layers`, `own_particles`, `cosmetics_off_in_worlds`, `join_message`, `send_kb_per_tick`, `upload_cache_mb`), `grants.json` (who was given what, and whose own cosmetics are off), `cosmetics.json` (display names, and which ones everyone wears), `actions.log`, `cosmetics/` and `uploads/` (players' outfits, by hash; the oldest are removed past the cache size).
+**Files** (in `config/rainium-server/` on Fabric, `plugins/Rainium/` on Paper): `config.json` (mode, `client_cosmetics`, `uploads_by_default`, `max_outfit_kb` = 2048, `max_layers`, `own_particles`, `cosmetics_off_in_worlds`, `join_message`, `send_kb_per_tick`, `upload_cache_mb`), `grants.json` (who was given what, and whose own cosmetics are off), `cosmetics.json` (display names, and which ones everyone wears), `actions.log`, `cosmetics/` and `uploads/` (players' outfits and their files, by hash; the oldest are removed past the cache size).
 
 ## Multiplayer: servers without Rainium (the relay)
 
@@ -259,7 +266,7 @@ On a server that doesn't run Rainium, players with Rainium can still see what ea
 - **Nobody can pretend to be you.** The relay checks your account the way a Minecraft server does, through Mojang's session server; your access token never leaves your game. Offline accounts can't use it.
 - **Settings > Multiplayer:** **Share without the server** (on by default), the **Relay** address (empty for Rainium's own), and its status.
 - **Not in singleplayer**, and not when you host a LAN world.
-- **The relay** is a Cloudflare Worker ([worker/](worker/README.md)). A server's outfits are deleted from it an hour after everyone leaves. If it can't be reached, Rainium works as it does without it.
+- **The relay** is a Cloudflare Worker ([worker/](worker/README.md)). It keeps each file once, for everyone, whatever server it was shared on, and forgets files nobody has worn for a month. If it can't be reached, Rainium works as it does without it.
 
 ## Updates
 

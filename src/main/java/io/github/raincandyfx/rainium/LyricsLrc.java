@@ -168,13 +168,6 @@ final class LyricsLrc {
         return ans;
     }
 
-    /** The lyrics back as plain LRC, one timed line each (what the video engine reads). */
-    String toLrc() {
-        StringBuilder b = new StringBuilder();
-        for (Line l : lines) b.append(stamp(l.t)).append(l.text).append('\n');
-        return b.toString();
-    }
-
     static String stamp(double t) {
         int cs = (int) Math.round(Math.max(0, t) * 100);
         return String.format(Locale.ROOT, "[%02d:%02d.%02d]", cs / 6000, (cs / 100) % 60, cs % 100);

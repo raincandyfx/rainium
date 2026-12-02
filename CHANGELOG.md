@@ -2,9 +2,17 @@
 
 ## 1.1.6
 
+- **Every file is sent once.** Your look is now shared as a small list of settings plus your models and pictures, each by a fingerprint (hash). The server, the relay and other players keep what they've had, across servers and sessions.
+  - Changing only settings (a colour, a size, a reaction) sends only that list.
+  - Changing one picture sends only that picture.
+  - A look you wore before sends nothing at all.
+- **Nothing is sent while you edit.** Your look goes out once, two seconds after you close the editor, not after every change.
+- **Nothing streams while you play.** How cosmetics move and react is worked out on each player's computer from what the game shows of the wearer. Lyrics are never shared.
 - **The relay now runs on Cloudflare Workers**, so there's nothing to host. It's on by default (**Settings > Multiplayer > Share without the server**). Players only ever connect to the relay, never to each other, so nobody's IP address is shown to other players.
-- Each server's room is a Cloudflare Durable Object. A room's outfits are deleted an hour after everyone leaves.
-- The self-hosted relay jar from 1.1.5 is gone.
+  - It keeps every file once for everyone, whichever server it was shared on.
+  - It sends parts of 240 KB instead of 28 KB, and its keep-alive pings cost nothing, so it stays within Cloudflare's free limits.
+- **Servers running Rainium** need this version: the protocol changed (version 3). `/rainiumserver install` still turns what a player wears into a cosmetic zip.
+- Unused code was removed, including the self-hosted relay jar from 1.1.5 and a peer-to-peer experiment that was never switched on.
 
 ## 1.1.5
 

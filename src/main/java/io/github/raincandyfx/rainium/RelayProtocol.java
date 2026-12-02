@@ -19,8 +19,9 @@ import java.util.UUID;
  *
  * <p>The relay first sends a challenge; the client proves who it is the way it would to a Minecraft server
  * (Mojang's session server: joinServer on the client, hasJoined on the relay) and says which room. After
- * that, every binary message is an ordinary {@link NetProtocol} message, and the room is run by a
- * {@link ServerCore} exactly like a Rainium server in "own" mode.
+ * that, every binary message is an ordinary {@link NetProtocol} message, and the room behaves like a
+ * Rainium server in "own" mode. The relay itself is a Cloudflare Worker (worker/ in the repository); the
+ * relay's side of these messages is written here too, as the reference its tests check it against.
  *
  * <p>The room is a hash of the server's address, so the relay never stores which server you play on.
  */
@@ -50,11 +51,6 @@ public final class RelayProtocol {
         }
     }
 
-    public static boolean isRoom(String s) { return s != null && s.matches("[0-9a-f]{32}"); }
-
-    /** A name Mojang could have given (what hasJoined is asked about). */
-    public static boolean isName(String s) { return s != null && s.matches("[A-Za-z0-9_]{1,16}"); }
-
     // ------------------------------------------------------------------ writing
 
     public static byte[] challenge(Challenge c) {
@@ -83,14 +79,6 @@ public final class RelayProtocol {
         return new Challenge(in.readInt(), in.readUTF(), in.readUTF());
     }
 
-    public static Login readLogin(byte[] msg) throws IOException {
-        DataInputStream in = in(msg, R_LOGIN);
-        int v = in.readInt();
-        String name = in.readUTF();
-        UUID id = new UUID(in.readLong(), in.readLong());
-        return new Login(v, name, id, in.readUTF(), in.readUTF());
-    }
-
     public static String readDenied(byte[] msg) throws IOException { return in(msg, R_DENIED).readUTF(); }
 
     // ------------------------------------------------------------------ helpers
@@ -114,11 +102,5 @@ public final class RelayProtocol {
         DataInputStream in = new DataInputStream(new ByteArrayInputStream(msg));
         in.readByte();
         return in;
-    }
-
-    /** Mojang's UUID text without dashes ("hasJoined" answers in that form). */
-    public static UUID parseUndashed(String s) {
-        if (s == null || !s.matches("[0-9a-fA-F]{32}")) return null;
-        return UUID.fromString(s.replaceFirst("(.{8})(.{4})(.{4})(.{4})(.{12})", "$1-$2-$3-$4-$5"));
     }
 }

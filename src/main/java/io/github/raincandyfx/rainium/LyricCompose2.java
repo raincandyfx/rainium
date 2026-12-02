@@ -13,7 +13,6 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import static io.github.raincandyfx.rainium.LyricCompose.*;
 import static io.github.raincandyfx.rainium.LyricKit.DEG;
