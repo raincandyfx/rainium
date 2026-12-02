@@ -210,7 +210,7 @@ Open a folder in the layer list and click **Export as zip**. The zip lands in `c
 
 ## Multiplayer: Rainium on a server
 
-Put Rainium on the server too and players with Rainium see each other's cosmetics. Players without it see nothing different, and on servers without it Rainium works as before.
+Put Rainium on the server too and players with Rainium see each other's cosmetics. Players without it see nothing different. On servers without Rainium, players can still see each other's cosmetics through the relay (below).
 
 - **Fabric servers:** put the same `rainium-<version>+<minecraft>.jar` (and Fabric API) in the server's `mods` folder.
 - **Paper or Spigot servers:** put `rainium-paper-<version>.jar` from the release in the `plugins` folder.
@@ -250,6 +250,16 @@ Permission changes show within about ten seconds. On Fabric, LuckPerms is used t
 
 **Files** (in `config/rainium-server/` on Fabric, `plugins/Rainium/` on Paper): `config.json` (mode, `client_cosmetics`, `uploads_by_default`, `max_outfit_kb` = 2048, `max_layers`, `own_particles`, `cosmetics_off_in_worlds`, `join_message`, `send_kb_per_tick`, `upload_cache_mb`), `grants.json` (who was given what, and whose own cosmetics are off), `cosmetics.json` (display names, and which ones everyone wears), `actions.log`, `cosmetics/` and `uploads/` (players' outfits, by hash; the oldest are removed past the cache size).
 
+## Multiplayer: servers without Rainium (the relay)
+
+On a server that doesn't run Rainium, players with Rainium can still see what each other show on themselves. It works like Online Emotes: a few seconds after you join, Rainium connects to the **Rainium relay**, which puts everyone on the same server in one room and shares their looks the way a Rainium server in `own` mode does. As soon as a server turns out to run Rainium itself, the relay is dropped and the server handles everything.
+
+- **Only what's on yourself is shared.** Layers you set to show on other people stay your own view, as on Rainium servers. While the relay is connected, others are drawn with what they wear, not with your layers.
+- **Nobody can pretend to be you.** The relay checks your account the way a Minecraft server does, through Mojang's session server; your access token never leaves your game. Offline accounts can't use it.
+- **Settings > Multiplayer:** **Share without the server** (on by default), the **Relay** address (empty for Rainium's own), and its status.
+- **Not in singleplayer**, and not when you host a LAN world.
+- **Running your own relay:** `rainium-relay-<version>.jar` is attached to every release; see [relay/README.md](relay/README.md).
+
 ## Updates
 
 Once per launch, Rainium checks this page's releases for a newer version made for your Minecraft version. If there is one, it downloads it, checks it, and installs it when you close the game. Your layers and settings are kept.
@@ -260,9 +270,11 @@ Only main releases (versions ending in **.0**, like 0.7.0) are installed automat
 
 ## Privacy
 
-Rainium doesn't collect or send anything about you. Its only network requests are the optional update check above and, if you switch on **Find lyrics online**, looking up the song you're playing on lrclib.net (title, artist, album and length only).
+Rainium doesn't collect or send anything about you. Its only network requests are the optional update check above, the relay on servers without Rainium (below), and, if you switch on **Find lyrics online**, looking up the song you're playing on lrclib.net (title, artist, album and length only).
 
-On a server that runs Rainium in `own` mode, the layers you show on yourself (their settings, names, reactions, models and textures) are sent to that server and to the players there, so they can see them. Who else your layers show on, and any names in those lists, are never sent. Nothing is sent on servers without Rainium.
+On a server that runs Rainium in `own` mode, the layers you show on yourself (their settings, names, reactions, models and textures) are sent to that server and to the players there, so they can see them. Who else your layers show on, and any names in those lists, are never sent.
+
+On servers without Rainium, with **Share without the server** on, the same is sent to the Rainium relay and to the players with Rainium on that server, along with your account name and UUID (to check it's you) and a hash of the server's address (so the relay knows who's on the same server, without storing which server it is). The relay can see your IP address. Turn it off in **Settings > Multiplayer**. Nothing is sent in singleplayer.
 
 When the editor shows a folder path, it replaces your computer's account name with your in-game name, so it's safe to share screenshots. You can choose a different name, or hide it entirely, in **Settings > Privacy**.
 

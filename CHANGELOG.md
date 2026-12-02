@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.5
+
+- **Cosmetics on servers without Rainium:** players with Rainium now see what each other show on themselves on any server, through the new **Rainium relay**, the way Online Emotes does it for Emotecraft. A few seconds after you join a server that doesn't run Rainium, Rainium joins that server's room on the relay; when the server runs Rainium itself, the relay isn't used and the server handles it.
+- The relay signs you in the way a Minecraft server does, through Mojang's session server, so nobody can pretend to be you. Rooms are a hash of the server's address, not the address.
+- **Settings > Multiplayer:** **Share without the server**, the **Relay** address, and its status.
+- **`rainium-relay-<version>.jar`** is attached to every release for running a relay (Java 21, no dependencies; see relay/README.md).
+
 ## 1.1.4
 
 - **On screen lyrics:** a new placement that draws the lyrics over the game like subtitles: the sung line with up to three lines around it, karaoke lighting of the sung words, lines that slide up, and height, across, align, backdrop and shadow settings. It uses Scatter's colours, gradients and fonts.

@@ -1,6 +1,5 @@
 package io.github.raincandyfx.rainium;
 
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 
@@ -113,31 +112,48 @@ final class RelayLink {
 
     /**
      * Proves who you are to the relay the way a server would ask (Mojang's joinServer with the relay's
-     * challenge). The session service is found by its type, so this works on every game version.
+     * challenge). The session service is found by its joinServer(UUID, String, String) method, because its
+     * class and where Minecraft keeps it differ between game versions.
      */
     private static void joinServer(String serverId) throws Exception {
         Minecraft mc = Minecraft.getInstance();
         User user = mc.getUser();
-        MinecraftSessionService svc = sessionService(mc);
+        Object[] svc = sessionService(mc);
         if (svc == null) throw new IllegalStateException("no session service");
-        svc.joinServer(user.getProfileId(), user.getAccessToken(), serverId);
+        try {
+            ((Method) svc[1]).invoke(svc[0], user.getProfileId(), user.getAccessToken(), serverId);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            throw e.getCause() instanceof Exception x ? x : e;
+        }
     }
 
-    private static MinecraftSessionService sessionService(Minecraft mc) throws Exception {
+    /** The session service and its joinServer method, or null. */
+    private static Object[] sessionService(Minecraft mc) throws Exception {
         for (Method m : mc.getClass().getMethods()) {
-            if (m.getParameterCount() != 0) continue;
-            if (MinecraftSessionService.class.isAssignableFrom(m.getReturnType())) return (MinecraftSessionService) m.invoke(mc);
+            if (m.getParameterCount() != 0 || m.getReturnType().isPrimitive() || m.getDeclaringClass() == Object.class) continue;
+            Method join = joinMethod(m.getReturnType());
+            if (join != null) { Object o = m.invoke(mc); if (o != null) return new Object[] {o, join}; }
         }
         for (Method m : mc.getClass().getMethods()) {   // newer versions: Minecraft.services().sessionService()
             if (m.getParameterCount() != 0 || m.getReturnType().isPrimitive() || m.getDeclaringClass() == Object.class) continue;
             for (Method n : m.getReturnType().getMethods()) {
-                if (n.getParameterCount() == 0 && MinecraftSessionService.class.isAssignableFrom(n.getReturnType())) {
-                    Object holder = m.invoke(mc);
-                    return holder == null ? null : (MinecraftSessionService) n.invoke(holder);
-                }
+                if (n.getParameterCount() != 0 || n.getReturnType().isPrimitive() || n.getDeclaringClass() == Object.class) continue;
+                Method join = joinMethod(n.getReturnType());
+                if (join == null) continue;
+                Object holder = m.invoke(mc);
+                Object o = holder == null ? null : n.invoke(holder);
+                if (o != null) return new Object[] {o, join};
             }
         }
         return null;
+    }
+
+    private static Method joinMethod(Class<?> c) {
+        try {
+            return c.getMethod("joinServer", java.util.UUID.class, String.class, String.class);
+        } catch (NoSuchMethodException e) {
+            return null;
+        }
     }
 
     private static final class Listener implements WebSocket.Listener {
