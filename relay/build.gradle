@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+}
+
+// The Rainium relay: shares players' own cosmetics on servers that don't run Rainium (see RelayProtocol).
+// A plain Java 21 program with no dependencies; the rooms run the mod's own ServerCore, shared below.
+// Built by CI with: ./gradlew -p relay build    Run with: java -jar rainium-relay-<version>.jar
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+version = project.findProperty('mod_version_override') ?: shared.getProperty('mod_version')
+group = shared.getProperty('maven_group')
+base { archivesName = 'rainium-relay' }
+
+repositories { mavenCentral() }
+
+sourceSets {
+    main {
+        java {
+            srcDir '../src/main/java'
+            include 'io/github/raincandyfx/rainium/NetProtocol.java'
+            include 'io/github/raincandyfx/rainium/RelayProtocol.java'
+            include 'io/github/raincandyfx/rainium/ServerCore.java'
+            include 'io/github/raincandyfx/rainium/Json.java'
+            include 'io/github/raincandyfx/rainium/JsonWriter.java'
+            include 'io/github/raincandyfx/rainium/RainiumRelay.java'
+        }
+        java { srcDir 'src/main/java' }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest { attributes 'Main-Class': 'io.github.raincandyfx.rainium.RainiumRelay' }
+    from('../LICENSE') { rename { "${it}_rainium" } }
+}

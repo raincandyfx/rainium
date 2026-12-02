@@ -1694,6 +1694,7 @@ public final class RainiumScreen extends Screen {
             save();
         });
 
+        y = multiplayerSettings(g, mx, my, x, y, w, c);
         y = lyricsSettings(g, mx, my, x, y, w, c.lyrics);
 
         y = section(g, x, y + 4, w, "tutorial");
@@ -1739,6 +1740,37 @@ public final class RainiumScreen extends Screen {
             }
         }
 
+        return y;
+    }
+
+    /** Settings > Multiplayer: sharing through the relay on servers without Rainium. */
+    private int multiplayerSettings(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, LayerConfig c) {
+        y = section(g, x, y + 4, w, "multiplayer");
+        y = toggle(g, mx, my, x, y, w, "relay", c.relay, () -> {
+            c.relay = !c.relay;
+            save();
+        });
+        if (c.relay) {
+            y = textRow(g, mx, my, x, y, w, "relay_url", c.relayUrl, RelayLink.DEFAULT_URL.isEmpty() ? Lang.t("value.relay_none") : Lang.t("value.relay_default"), v -> {
+                c.relayUrl = v.trim();
+                save();
+                RelayLink.close();
+                ServerLink.relayRetryNow();
+            });
+        }
+        String status;
+        int color = FAINT;
+        if (ServerLink.active() && !ServerLink.viaRelay()) status = Lang.t("relay.status.server");
+        else if (!c.relay) status = Lang.t("relay.status.off");
+        else if (RelayLink.url().isEmpty()) { status = Lang.t("relay.status.no_relay"); color = WARN; }
+        else {
+            RelayLink.State st = RelayLink.state();
+            status = Lang.t("relay.status." + st.name().toLowerCase(Locale.ROOT), RelayLink.detail());
+            if (st == RelayLink.State.CONNECTED) color = ACCENT;
+            else if (st == RelayLink.State.REFUSED || st == RelayLink.State.FAILED) color = WARN;
+        }
+        y = wrapped(g, x, y, w, status, color);
+        y = wrapped(g, x, y + 2, w, Lang.t("relay.note"), FAINT);
         return y;
     }
 

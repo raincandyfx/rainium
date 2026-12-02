@@ -17,7 +17,12 @@ import java.util.concurrent.CompletableFuture;
  * The client's side of a server that runs Rainium (Fabric mod or Paper plugin). Once the server says
  * hello, this sends what you wear on yourself (see {@link Assets#outfitBlob}) when the server asks for
  * it, and fetches what everyone else wears, so {@link MeshRenderLayer} can draw each player's own
- * cosmetics on them. On any other server nothing here does anything.
+ * cosmetics on them.
+ *
+ * <p>On a server without Rainium, the same messages go through the Rainium relay instead (see
+ * {@link RelayLink}): a few seconds after joining, if the server hasn't said hello, this signs in to the
+ * relay's room for that server, and everyone there with Rainium sees what the others wear on themselves.
+ * If the server does turn out to run Rainium, the relay is dropped and the server handles it.
  */
 final class ServerLink {
     private ServerLink() {}
@@ -41,8 +46,89 @@ final class ServerLink {
 
     static void register() {
         ClientPlayNetworking.registerGlobalReceiver(RainiumPayload.TYPE, (payload, ctx) -> received(payload.data()));
-        ClientPlayConnectionEvents.JOIN.register((listener, sender, mc) -> mc.execute(ServerLink::reset));
-        ClientPlayConnectionEvents.DISCONNECT.register((listener, mc) -> mc.execute(ServerLink::reset));   // textures are freed on the render thread
+        ClientPlayConnectionEvents.JOIN.register((listener, sender, mc) -> {
+            String r = roomOf(listener.getConnection());
+            mc.execute(() -> { reset(); joinedAt = System.currentTimeMillis(); room = r; });
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((listener, mc) -> mc.execute(() -> { reset(); room = null; }));   // textures are freed on the render thread
+    }
+
+    // ------------------------------------------------------------------ the relay, on servers without Rainium
+
+    private static String room;              // this server's relay room (null in singleplayer)
+    private static long joinedAt, relayAt;   // when we joined; when to (re)try the relay
+    private static boolean viaRelay;         // the messages come from the relay, not the server
+    private static int relayTries;
+
+    /** Whether others' cosmetics come through the relay right now (the server doesn't run Rainium). */
+    static boolean viaRelay() { return active && viaRelay; }
+
+    private static String roomOf(net.minecraft.network.Connection c) {
+        try {
+            if (c.isMemoryConnection()) return null;   // singleplayer (and hosting a LAN world)
+            java.net.SocketAddress a = c.getRemoteAddress();
+            if (a instanceof java.net.InetSocketAddress i && i.getAddress() != null) return RelayProtocol.room(i.getAddress().getHostAddress(), i.getPort());
+            return a == null ? null : RelayProtocol.room(a.toString(), 0);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** After the relay setting changed: try at once. */
+    static void relayRetryNow() {
+        if (viaRelay) { viaRelay = false; dropShared(); }
+        relayAt = 0;
+        relayTries = 0;
+    }
+
+    /** A message from the relay (on the game thread). */
+    static void fromRelay(byte[] msg) {
+        if (active && !viaRelay) { RelayLink.close(); return; }   // the server runs Rainium: it's in charge
+        viaRelay = true;
+        received(msg, true);
+    }
+
+    /** The relay connection ended (on the game thread): try again later, unless it refused us. */
+    static void relayLost(boolean retry) {
+        if (viaRelay) {
+            viaRelay = false;
+            dropShared();
+        }
+        if (room == null) return;
+        relayAt = retry ? System.currentTimeMillis() + Math.min(300_000L, 15_000L << Math.min(5, relayTries)) : Long.MAX_VALUE;
+    }
+
+    /** Forgets what others wear (they're drawn as before until something new arrives). */
+    private static void dropShared() {
+        active = false;
+        told = false;
+        wearing.clear();
+        outbox.clear();
+        downloads.clear();
+        asked.clear();
+        myHash = "";
+        myBlob = null;
+        lastState = null;
+        RemoteOutfits.clear();
+    }
+
+    private static void relayTick(Minecraft mc) {
+        if (room == null || active && !viaRelay) return;
+        long now = System.currentTimeMillis();
+        boolean want = RainiumClient.ASSETS.editable().relay && !RelayLink.url().isEmpty();
+        if (!want) {
+            if (RelayLink.state() != RelayLink.State.OFF && RelayLink.state() != RelayLink.State.NO_RELAY) { RelayLink.close(); relayLost(false); }
+            relayAt = 0;
+            return;
+        }
+        if (now - joinedAt < 4000) return;   // give the server a moment to say hello first
+        RelayLink.State st = RelayLink.state();
+        boolean idle = st == RelayLink.State.OFF || st == RelayLink.State.FAILED || st == RelayLink.State.NO_RELAY;
+        if (idle && now >= relayAt) {
+            relayTries++;
+            relayAt = now + 20_000;   // if this attempt hangs, try again
+            RelayLink.connect(room);
+        }
     }
 
     /** Whether this server runs Rainium (then others are drawn with what they wear, and only that). */
@@ -93,6 +179,10 @@ final class ServerLink {
     }
 
     private static void reset() {
+        RelayLink.close();
+        viaRelay = false;
+        relayAt = 0;
+        relayTries = 0;
         active = false;
         told = false;
         toldLocked = false;
@@ -112,6 +202,17 @@ final class ServerLink {
     // ------------------------------------------------------------------ from the server
 
     private static void received(byte[] msg) {
+        if (viaRelay && NetProtocol.type(msg) == NetProtocol.S_WELCOME) {   // the server runs Rainium after all: it takes over
+            RelayLink.close();
+            viaRelay = false;
+            dropShared();
+            relayAt = Long.MAX_VALUE;
+        }
+        received(msg, false);
+    }
+
+    private static void received(byte[] msg, boolean relayed) {
+        if (relayed != viaRelay) return;
         try {
             switch (NetProtocol.type(msg)) {
                 case NetProtocol.S_WELCOME -> {
@@ -137,7 +238,7 @@ final class ServerLink {
                     dirtySince = 0;
                     if (!told) {
                         told = true;
-                        say(Component.translatable(mode == NetProtocol.MODE_OWN ? "rainium.server.shared_own" : "rainium.server.shared_server"));
+                        say(Component.translatable(relayed ? "rainium.server.relay_on" : mode == NetProtocol.MODE_OWN ? "rainium.server.shared_own" : "rainium.server.shared_server"));
                     }
                 }
                 case NetProtocol.S_WEARING -> {
@@ -182,6 +283,7 @@ final class ServerLink {
     // ------------------------------------------------------------------ every tick
 
     static void tick(Minecraft mc) {
+        if (mc.player != null) relayTick(mc);
         if (!active || mc.player == null) return;
         ticks++;
         // my own outfit: rebuilt a second after the layers change, announced when it differs
@@ -219,6 +321,7 @@ final class ServerLink {
     }
 
     private static boolean send(byte[] msg) {
+        if (viaRelay) return RelayLink.send(msg);
         try {
             ClientPlayNetworking.send(new RainiumPayload(msg));
             return true;
@@ -233,7 +336,7 @@ final class ServerLink {
         if (mc.player != null) mc.player.sendSystemMessage(c);
     }
 
-    private static String version() {
+    static String version() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("rainium")
             .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
     }

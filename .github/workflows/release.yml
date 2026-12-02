@@ -7,7 +7,8 @@ name: Build & release
 #   x.y.0  -> a normal release: what players get, including through the in-game updater
 #   x.y.1+ -> a pre-release marked "dev build": downloadable for testing, never auto-installed
 # Pushing a tag like v0.3.0 by hand publishes that version too. The Paper plugin (paper/) is built
-# and attached to every release as rainium-paper-<version>.jar.
+# and attached to every release as rainium-paper-<version>.jar, and the relay (relay/) for servers
+# without Rainium as rainium-relay-<version>.jar.
 on:
   push:
     # dev/** branches are built (to check they compile) but never published
@@ -88,6 +89,20 @@ jobs:
             exit 1
           fi
 
+      - name: Build and test the relay
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! ./gradlew -p relay build -Pmod_version_override="${{ steps.v.outputs.version }}" 2>&1 | tee build-relay.log; then
+            grep -E -A8 "What went wrong|error:|Could not" build-relay.log | head -60 | while IFS= read -r l; do echo "::error::[relay] $l"; done
+            exit 1
+          fi
+          D=src/main/java/io/github/raincandyfx/rainium
+          mkdir -p relaytest-out
+          javac -d relaytest-out $D/NetProtocol.java $D/RelayProtocol.java $D/ServerCore.java $D/Json.java $D/JsonWriter.java \
+            relay/src/main/java/io/github/raincandyfx/rainium/RainiumRelay.java tools/relaytest/RelayTest.java
+          java -cp relaytest-out io.github.raincandyfx.rainium.RelayTest
+
       - name: Release notes from CHANGELOG.md
         if: steps.v.outputs.publish == 'true'
         shell: bash
@@ -113,4 +128,5 @@ jobs:
             build/libs/rainium-*.jar
             versions/*/build/libs/rainium-*.jar
             paper/build/libs/rainium-paper-*.jar
+            relay/build/libs/rainium-relay-*.jar
           fail_on_unmatched_files: true

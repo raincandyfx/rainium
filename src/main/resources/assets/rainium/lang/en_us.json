@@ -1746,5 +1746,22 @@
   "rainium.tip.lyrics_screen_shadow": "A drop shadow under the letters.",
   "rainium.label.lyrics_screen_slide": "Slide up",
   "rainium.tip.lyrics_screen_slide": "The lines slide up when the next one starts, instead of changing in place.",
-  "rainium.lyrics.look_screen_note": "On screen lyrics take their colour and font from the Placement section. The music video and its effects are for lyrics in the world."
+  "rainium.lyrics.look_screen_note": "On screen lyrics take their colour and font from the Placement section. The music video and its effects are for lyrics in the world.",
+  "rainium.server.relay_on": "This server doesn't run Rainium, so cosmetics are shared through the Rainium relay: players here with Rainium see what you show on yourself, and you see theirs.",
+  "rainium.section.multiplayer": "MULTIPLAYER",
+  "rainium.label.relay": "Share without the server",
+  "rainium.tip.relay": "On servers that don't run Rainium, players with Rainium still see what each other show on themselves, through the Rainium relay (like Online Emotes). It signs you in the way a Minecraft server does, so nobody can pretend to be you. If the server runs Rainium, the server handles it and the relay isn't used.",
+  "rainium.label.relay_url": "Relay",
+  "rainium.tip.relay_url": "The relay to connect to, like wss://relay.example.com. Leave it empty for Rainium's own.",
+  "rainium.value.relay_default": "Rainium's relay",
+  "rainium.value.relay_none": "None set",
+  "rainium.relay.status.off": "Not in use.",
+  "rainium.relay.status.server": "This server runs Rainium, so it shares cosmetics itself.",
+  "rainium.relay.status.no_relay": "No relay is set. Enter one to share cosmetics on servers without Rainium.",
+  "rainium.relay.status.connecting": "Connecting to the relay...",
+  "rainium.relay.status.signing_in": "Signing in to the relay...",
+  "rainium.relay.status.connected": "Connected. Players here with Rainium see what you show on yourself.",
+  "rainium.relay.status.refused": "The relay turned you away: %s",
+  "rainium.relay.status.failed": "Can't reach the relay (%s). Trying again shortly.",
+  "rainium.relay.note": "Sent to the relay: your account name and UUID, a hash of the server's address (not the address), and the layers you show on yourself. Who else your layers show on is never sent. Nothing is sent in singleplayer."
 }

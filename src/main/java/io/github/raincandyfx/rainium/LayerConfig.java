@@ -236,6 +236,8 @@ final class LayerConfig {
     String privacyName = "";
     boolean autoUpdate = true;                         // check GitHub for updates once per launch
     boolean devUpdates = false;                        // also install dev builds (x.y.1+ pre-releases)
+    boolean relay = true;                              // servers without Rainium: share what you wear on yourself through the relay
+    String relayUrl = "";                              // the relay to use; empty for Rainium's own (RelayLink.DEFAULT_URL)
     int captureSize = 2;                               // pictures/recordings: times the screen's resolution (1, 2 or 4)
     int captureFps = 120;                              // recording frame rate (30, 60 or 120)
     int captureSpin = 0;                               // turn the preview while recording: 0 off, 1 slow, 2 fast
@@ -532,6 +534,10 @@ final class LayerConfig {
             if (lm.get("japanese_motifs") instanceof Boolean b) ly.motifs = b;
             if (lm.get("new_effects") instanceof Boolean b) ly.newEffects = b;
         }
+        if (m.get("multiplayer") instanceof Map<?, ?> mm) {
+            if (mm.get("relay") instanceof Boolean b) c.relay = b;
+            if (mm.get("relay_url") instanceof String u) c.relayUrl = u.trim();
+        }
         if (m.get("updates") instanceof Map<?, ?> um) {
             if (um.get("automatic") instanceof Boolean b) c.autoUpdate = b;
             if (um.get("dev_builds") instanceof Boolean b) c.devUpdates = b;
@@ -712,6 +718,10 @@ final class LayerConfig {
         up.put("automatic", autoUpdate);
         up.put("dev_builds", devUpdates);
         m.put("updates", up);
+        Map<String, Object> mp = new java.util.LinkedHashMap<>();
+        mp.put("relay", relay);
+        mp.put("relay_url", relayUrl);
+        m.put("multiplayer", mp);
         Map<String, Object> ly = new java.util.LinkedHashMap<>();
         ly.put("enabled", lyrics.enabled);
         ly.put("mode", lyrics.video ? "video" : "simple");
