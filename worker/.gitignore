@@ -1,3 +1,5 @@
 node_modules/
 deploy.log
 .wrangler/
+d1.json
+d1.err

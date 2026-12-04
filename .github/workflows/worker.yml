@@ -71,7 +71,12 @@ jobs:
           npm install --no-save --silent wrangler@4
           W=./node_modules/.bin/wrangler
           # the file store: made the first time, then found by name
-          id=$($W d1 list --json | jq -r '.[] | select(.name == "rainium-blobs") | .uuid' | head -1)
+          if ! $W d1 list --json > d1.json 2> d1.err; then
+            cat d1.err
+            echo "::error::Cloudflare refused the D1 database. Edit the API token (My Profile > API Tokens > ... > Edit): it needs a permission row Account / D1 / Edit, and Account Resources must include this account."
+            exit 1
+          fi
+          id=$(jq -r '.[] | select(.name == "rainium-blobs") | .uuid' d1.json | head -1)
           if [ -z "$id" ]; then
             $W d1 create rainium-blobs
             id=$($W d1 list --json | jq -r '.[] | select(.name == "rainium-blobs") | .uuid' | head -1)
