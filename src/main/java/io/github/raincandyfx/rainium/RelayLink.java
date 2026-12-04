@@ -22,7 +22,7 @@ final class RelayLink {
     private RelayLink() {}
 
     /** Rainium's own relay. Settings > Multiplayer can point at another one. */
-    static final String DEFAULT_URL = "";
+    static final String DEFAULT_URL = "wss://rainium-relay.raincandyfx.workers.dev";
 
     enum State { OFF, CONNECTING, SIGNING_IN, CONNECTED, REFUSED, FAILED, NO_RELAY }
 

@@ -40,6 +40,8 @@ If a daily limit is reached anyway, the relay stops until midnight UTC, and Rain
 4. Run the **Relay (Cloudflare Worker)** workflow (Actions tab > Run workflow), or push a change to `worker/` on main. The first run creates the `rainium-blobs` D1 database. The log ends with the relay's address, like `wss://rainium-relay.<you>.workers.dev`.
 5. Put that address, as `wss://…`, in `RelayLink.DEFAULT_URL` in the mod.
 
+Rainium's relay is `wss://rainium-relay.raincandyfx.workers.dev`. Every push to `worker/` on main redeploys it.
+
 ## Testing
 
 ```
