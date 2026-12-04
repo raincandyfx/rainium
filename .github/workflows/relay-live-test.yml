@@ -1,0 +1,64 @@
+name: Relay live test
+
+# Tests the deployed relay over the internet, as two players would (no game involved). Runs when
+# something is pushed to the test/relay-live branch.
+#  1. The real relay: someone Mojang never heard of is refused.
+#  2. A temporary copy of the relay (same code, same file store, sign-in off) is deployed: two
+#     players send files to each other. The copy is deleted afterwards, whatever happened.
+on:
+  push:
+    branches: ['test/relay-live']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-live-test
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: The real relay refuses strangers
+        run: node --no-warnings tools/workertest/live.mjs signin wss://rainium-relay.raincandyfx.workers.dev
+
+      - name: Deploy a temporary copy with sign-in off
+        id: copy
+        shell: bash
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          npm install --no-save --silent wrangler@4
+          W=./node_modules/.bin/wrangler
+          id=$($W d1 list --json | jq -r '.[] | select(.name == "rainium-blobs") | .uuid' | head -1)
+          sed -e "s/D1_DATABASE_ID/$id/" -e 's/^name = "rainium-relay"/name = "rainium-relay-livetest"/' \
+              -e '/^\[triggers\]/,/^crons/d' wrangler.toml > wrangler.livetest.toml
+          printf '\n[vars]\nNO_AUTH = "1"\n' >> wrangler.livetest.toml
+          $W deploy -c wrangler.livetest.toml 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "url=${url/https:/wss:}" >> "$GITHUB_OUTPUT"
+          sleep 10
+
+      - name: Send files to ourselves through the copy
+        run: node --no-warnings tools/workertest/live.mjs files ${{ steps.copy.outputs.url }}
+
+      - name: Delete the temporary copy
+        if: always()
+        shell: bash
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -x ./node_modules/.bin/wrangler ] || npm install --no-save --silent wrangler@4
+          ./node_modules/.bin/wrangler delete --name rainium-relay-livetest --force || true
