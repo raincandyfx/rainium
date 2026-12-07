@@ -210,7 +210,7 @@ Open a folder in the layer list and click **Export as zip**. The zip lands in `c
 
 ## Menus
 
-Player models on menus show your cosmetics too. On a title screen with a little world of its own, like OneClient's lobby (from PolyPlus), Rainium recognises you by your account. Your cosmetics and reactions go on your player there, and friends shown with you get only what you set to show on others.
+Player models on menus show your cosmetics too. On a title screen with a little world of its own, like OneClient's lobby (from PolyPlus), Rainium recognises you by your account, even when the lobby uses a separate camera player. Your cosmetics and reactions go on your player there, and friends shown with you get only what you set to show on others.
 
 ## Multiplayer: Rainium on a server
 

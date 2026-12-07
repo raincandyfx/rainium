@@ -42,10 +42,18 @@ final class Self {
             return isAccount(p) || listed(p, cfg);
         }
         if (listed(entityId, cfg)) return true;
-        if (!inReplay()) return mc.player.getId() == entityId;
+        // Your account's player is you even when it isn't the local player: OneClient's lobby (PolyPlus) swaps in
+        // an invisible camera player while it draws the lobby, and shows you as a separate player.
+        if (!inReplay()) return mc.player.getId() == entityId || accountEntity(entityId);
         if (!cfg.meUuids.isEmpty()) return false;   // in a replay, the list decides when there is one
         Player me = replayMe();
         return me != null && me.getId() == entityId;
+    }
+
+    private static boolean accountEntity(int entityId) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity e = mc.level == null ? null : mc.level.getEntity(entityId);
+        return e instanceof Player p && isAccount(p);
     }
 
     /** Whether a player is the account this game is signed in with (by UUID, or the UUID in its profile). */

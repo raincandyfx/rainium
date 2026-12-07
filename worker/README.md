@@ -7,7 +7,7 @@ It runs on Cloudflare Workers' free plan, so there's no machine to look after. E
 ## How it works
 
 1. A few seconds after you join a server that hasn't said hello, Rainium connects to `wss://<relay>/room/<room>`. The room is a hash of the server's address, not the address itself.
-2. The relay sends a challenge. Your game answers it through Mojang's session server, the same way it does when joining a server, and the relay asks Mojang whether you did. Your access token never leaves your game, and nobody can sign in as someone else. Offline accounts can't use it.
+2. The relay sends a challenge. Your game answers it through Mojang's session server, the same way it does when joining a server, and the relay asks Mojang whether you did. Mojang blocks requests from Cloudflare Workers, so the relay asks through `rainium.vercel.app/api/hasjoined` (`api/hasjoined.js` in this repository, deployed with the site), which passes on Mojang's answer. Your access token never leaves your game, and nobody can sign in as someone else. Offline accounts can't use it.
 3. After that the room speaks the same protocol as a Rainium server in `own` mode. A look is a small manifest (your settings plus the hash of each model and picture), and the relay asks only for what D1 doesn't have yet:
    - A file is uploaded once, ever, whichever servers you play on.
    - A settings change uploads only the new manifest.

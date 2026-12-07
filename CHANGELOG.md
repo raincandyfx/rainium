@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.9
+
+- **Your cosmetics now show on you in OneClient's title-screen lobby.** While PolyPlus draws its lobby it swaps in an invisible camera player, which Rainium took for you, so the "you" in the lobby got nothing. Rainium now counts any player with your account as you.
+- **The relay can confirm Minecraft accounts again.** Mojang's session server turns away Cloudflare, where the relay runs, so every sign-in was refused. The relay now asks Mojang through the Rainium site instead. This was fixed on the relay itself, so 1.1.6 and later work without updating.
+- Clearer refusal messages from the relay: it now says whether Mojang didn't recognise the sign-in or couldn't be reached.
+
 ## 1.1.8
 
 - **OneClient's title-screen lobby** (from PolyPlus) shows your cosmetics on your player there. Rainium recognises the lobby's "you" by your account, so friends standing in your lobby no longer get your cosmetics.
