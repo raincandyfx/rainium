@@ -86,7 +86,8 @@ if (mode === "signin") {
   const t0 = Date.now();
   const c = await connect(room);
   const r = await signIn(c, "RainiumLiveTest", uuid(), room);
-  check(r.startsWith("denied") && r.includes("confirm"), `the real relay refuses an account Mojang never heard of (${r}, ${Date.now() - t0} ms)`);
+  // Mojang must have actually answered (204: never heard of it), not blocked the relay or failed
+  check(r.startsWith("denied") && r.includes("Mojang didn't confirm"), `the real relay asked Mojang, who never heard of this account (${r}, ${Date.now() - t0} ms)`);
   c.ws.close();
 } else if (mode === "files") {
   const room = randomBytes(16).toString("hex"), room2 = randomBytes(16).toString("hex");

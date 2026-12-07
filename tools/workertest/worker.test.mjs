@@ -99,11 +99,12 @@ function makeCtx() {
 // a fake Mojang: hasJoined answers for whoever called joinServer with that serverId
 const joined = new Map();
 const accounts = { Alice: "f81d4fae7dec11d0a76500a0c91e6bf6", Bob: "0123456789abcdef0123456789abcdef", Carol: "fedcba9876543210fedcba9876543210" };
+// answers as api/hasjoined.js does: Mojang's status, and the account's id when it's 200
 globalThis.fetch = async (url) => {
   const u = new URL(url);
   const name = u.searchParams.get("username"), sid = u.searchParams.get("serverId");
-  if (!accounts[name] || joined.get(sid) !== name) return new RealResponse(null, { status: 204 });
-  return new RealResponse(JSON.stringify({ id: accounts[name], name }), { status: 200 });
+  if (!accounts[name] || joined.get(sid) !== name) return new RealResponse(JSON.stringify({ status: 204, id: null }), { status: 200 });
+  return new RealResponse(JSON.stringify({ status: 200, id: accounts[name], name }), { status: 200 });
 };
 const dashed = (id) => P.dashed(id);
 

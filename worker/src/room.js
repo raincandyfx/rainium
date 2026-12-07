@@ -20,7 +20,9 @@ const MAX_PER_ADDRESS = 8;
 const MAX_PLAYERS = 300;
 const SIGN_IN_SECONDS = 20;
 const DAY = 24 * 60 * 60 * 1000;
-const SESSION = "https://sessionserver.mojang.com/session/minecraft/hasJoined";
+// Mojang's session server blocks Cloudflare Workers, so the relay asks it through the Rainium site
+// (api/hasjoined.js on Vercel), which answers {status: Mojang's status, id: the account's id}.
+const SESSION = "https://rainium.vercel.app/api/hasjoined";
 
 export class Room {
   constructor(ctx, env) {
@@ -111,16 +113,17 @@ export class Room {
     if (!P.isName(l.name) || l.room !== a.room) return "That sign-in doesn't look right.";
     if (this.env.NO_AUTH === "1") return null;   // local testing only
     const url = `${this.env.SESSION_URL || SESSION}?username=${encodeURIComponent(l.name)}&serverId=${encodeURIComponent(a.serverId)}`;
-    let r;
+    let j;
     try {
-      r = await fetch(url);
+      const r = await fetch(url);
+      j = await r.json();
     } catch (e) {
       return "Couldn't reach Mojang to confirm your account. Try again in a moment.";
     }
-    if (r.status !== 200) return "Couldn't confirm your Minecraft account (offline accounts can't use the relay).";
-    let j;
-    try { j = await r.json(); } catch (e) { return "Couldn't confirm your Minecraft account."; }
-    if (P.dashed(j && j.id) !== l.id.toLowerCase()) return "That account doesn't match who you signed in as.";
+    if (!j || typeof j.status !== "number") return "Couldn't reach Mojang to confirm your account. Try again in a moment.";
+    if (j.status === 204) return "Mojang didn't confirm this sign-in (offline accounts can't use the relay).";
+    if (j.status !== 200) return `Couldn't confirm your account: Mojang answered ${j.status}. Try again in a moment.`;
+    if (P.dashed(j.id) !== l.id.toLowerCase()) return "That account doesn't match who you signed in as.";
     return null;
   }
 
