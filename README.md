@@ -208,6 +208,10 @@ ffmpeg -framerate 120 -i frame_%05d.png -c:v libvpx-vp9 -pix_fmt yuva420p clip.w
 
 Open a folder in the layer list and click **Export as zip**. The zip lands in `config/rainium/exports`, with the models and textures it uses. Send it to a friend; they put it in their `config/rainium` folder and add it from **Add > Shared sets**. Your **Shown on** choices (and any names in them) stay with you, not in the zip.
 
+## Menus
+
+Player models on menus show your cosmetics too. On a title screen with a little world of its own, like OneClient's lobby (from PolyPlus), Rainium recognises you by your account. Your cosmetics and reactions go on your player there, and friends shown with you get only what you set to show on others.
+
 ## Multiplayer: Rainium on a server
 
 Put Rainium on the server too and players with Rainium see each other's cosmetics. Players without it see nothing different. On servers without Rainium, players can still see each other's cosmetics through the relay (below).

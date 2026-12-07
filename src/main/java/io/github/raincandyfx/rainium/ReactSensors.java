@@ -128,7 +128,7 @@ final class ReactSensors {
     private static Track track(Entity e) {
         if (!(e instanceof Player p) || usage.isEmpty()) return null;
         Minecraft mc = Minecraft.getInstance();
-        boolean self = mc.player != null && p.getUUID().equals(mc.player.getUUID());
+        boolean self = mc.player != null ? p.getUUID().equals(mc.player.getUUID()) : Self.isAccount(p);   // no player: you in a menu's lobby
         if (!self && !usage.others() && !Self.is(p.getId(), usageFor)) return null;   // only your own layers react: don't watch anyone else
         Track t = tracks.computeIfAbsent(p.getUUID(), u -> new Track(u, self));
         t.id = p.getId();

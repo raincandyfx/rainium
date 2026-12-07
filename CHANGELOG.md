@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.8
+
+- **OneClient's title-screen lobby** (from PolyPlus) shows your cosmetics on your player there. Rainium recognises the lobby's "you" by your account, so friends standing in your lobby no longer get your cosmetics.
+- Reactions work on the lobby you too. It walks and jumps, so movement reactions fire.
+
 ## 1.1.7
 
 - **See myself as others see me** (Settings > Multiplayer, on by default). On a server that shares cosmetics, whether it runs Rainium or goes through the relay, you're drawn from the copy of your look that came back from it. That copy was uploaded, stored and downloaded exactly as other players get it, so what you see in F5 is what they see. It's a way to check sharing works without a second player.

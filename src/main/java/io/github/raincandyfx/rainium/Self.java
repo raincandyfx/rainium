@@ -33,12 +33,32 @@ final class Self {
     /** Whether the entity with this id is "me". */
     static boolean is(int entityId, LayerConfig cfg) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return true;   // no player (e.g. menus): treat as me
+        if (mc.player == null) {
+            // No local player: a menu. A title screen with a little world of its own (OneClient's lobby, from
+            // PolyPlus) shows you as a player with your account's UUID, and friends as theirs: only yours is
+            // you. A model outside any world (a skin preview) is always you.
+            Entity e = mc.level == null ? null : mc.level.getEntity(entityId);
+            if (!(e instanceof Player p)) return true;
+            return isAccount(p) || listed(p, cfg);
+        }
         if (listed(entityId, cfg)) return true;
         if (!inReplay()) return mc.player.getId() == entityId;
         if (!cfg.meUuids.isEmpty()) return false;   // in a replay, the list decides when there is one
         Player me = replayMe();
         return me != null && me.getId() == entityId;
+    }
+
+    /** Whether a player is the account this game is signed in with (by UUID, or the UUID in its profile). */
+    static boolean isAccount(Player p) {
+        try {
+            UUID me = Minecraft.getInstance().getUser().getProfileId();
+            if (me == null) return false;
+            if (me.equals(p.getUUID())) return true;
+            UUID id = p.getGameProfile().id();
+            return me.equals(id);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static boolean listed(int entityId, LayerConfig cfg) {
