@@ -1,0 +1,36 @@
+name: Mojang probe
+
+# What does Mojang's session server answer a Cloudflare Worker, compared with a GitHub machine?
+# Deploys a throwaway Worker, asks it, deletes it. Runs on pushes to test/mojang-probe.
+on:
+  push:
+    branches: ['test/mojang-probe']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: From GitHub's machine
+        run: |
+          curl -s -o /dev/null -w "hasJoined %{http_code}\n" "https://sessionserver.mojang.com/session/minecraft/hasJoined?username=Notch&serverId=rainiumprobe"
+          curl -s -w "\nprofile %{http_code}\n" "https://sessionserver.mojang.com/session/minecraft/profile/069a79f444e94726a5befca90e38aaf5" | tail -c 200
+      - name: From a Cloudflare Worker
+        shell: bash
+        working-directory: tools/mojangprobe
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm install --no-save --silent wrangler@4
+          ./node_modules/.bin/wrangler deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          sleep 8
+          curl -s "$url" ; echo
+          ./node_modules/.bin/wrangler delete --name rainium-mojang-probe --force || true
