@@ -1763,5 +1763,13 @@
   "rainium.relay.status.connected": "Connected. Players here with Rainium see what you show on yourself.",
   "rainium.relay.status.refused": "The relay turned you away: %s",
   "rainium.relay.status.failed": "Can't reach the relay (%s). Trying again shortly.",
-  "rainium.relay.note": "Sent to the relay: your account name and UUID, a hash of the server's address (not the address), and the layers you show on yourself. Who else your layers show on is never sent. Nothing is sent in singleplayer."
+  "rainium.relay.note": "Sent to the relay: your account name and UUID, a hash of the server's address (not the address), and the layers you show on yourself. Who else your layers show on is never sent. Nothing is sent in singleplayer.",
+  "rainium.label.mirror": "See myself as others see me",
+  "rainium.tip.mirror": "On a server that shares cosmetics (one running Rainium, or through the relay), you're drawn from the copy of your look that came back from it: uploaded, stored and downloaded exactly as other players get it. What you see on yourself is what they see. Your own layers are drawn instead until that copy is of your current look, in singleplayer, and while an editor is open.",
+  "rainium.mirror.status.on": "You're seeing yourself as others see you.",
+  "rainium.mirror.status.not_here": "Showing your own layers: this server isn't sharing cosmetics (or you're in singleplayer).",
+  "rainium.mirror.status.editing": "Showing your own layers while you edit. Close the editor to send your look.",
+  "rainium.mirror.status.sending": "Showing your own layers while your look goes to the server and comes back...",
+  "rainium.mirror.status.not_shared": "Showing your own layers: nothing of yours is shared here (nothing shows on you, or this server turned your own cosmetics off).",
+  "rainium.mirror.status.loading": "Your look came back. Loading it..."
 }

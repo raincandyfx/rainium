@@ -238,6 +238,7 @@ final class LayerConfig {
     boolean devUpdates = false;                        // also install dev builds (x.y.1+ pre-releases)
     boolean relay = true;                              // servers without Rainium: share what you wear on yourself through the relay
     String relayUrl = "";                              // the relay to use; empty for Rainium's own (RelayLink.DEFAULT_URL)
+    boolean mirror = true;                             // on a sharing server: see yourself from the copy others get (ServerLink.mirrored)
     int captureSize = 2;                               // pictures/recordings: times the screen's resolution (1, 2 or 4)
     int captureFps = 120;                              // recording frame rate (30, 60 or 120)
     int captureSpin = 0;                               // turn the preview while recording: 0 off, 1 slow, 2 fast
@@ -537,6 +538,7 @@ final class LayerConfig {
         if (m.get("multiplayer") instanceof Map<?, ?> mm) {
             if (mm.get("relay") instanceof Boolean b) c.relay = b;
             if (mm.get("relay_url") instanceof String u) c.relayUrl = u.trim();
+            if (mm.get("see_myself_as_others_do") instanceof Boolean b) c.mirror = b;
         }
         if (m.get("updates") instanceof Map<?, ?> um) {
             if (um.get("automatic") instanceof Boolean b) c.autoUpdate = b;
@@ -721,6 +723,7 @@ final class LayerConfig {
         Map<String, Object> mp = new java.util.LinkedHashMap<>();
         mp.put("relay", relay);
         mp.put("relay_url", relayUrl);
+        mp.put("see_myself_as_others_do", mirror);
         m.put("multiplayer", mp);
         Map<String, Object> ly = new java.util.LinkedHashMap<>();
         ly.put("enabled", lyrics.enabled);

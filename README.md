@@ -265,6 +265,7 @@ On a server that doesn't run Rainium, players with Rainium can still see what ea
 - **Nobody sees your IP address.** Players never connect to each other, only to the relay, which runs on Cloudflare.
 - **Nobody can pretend to be you.** The relay checks your account the way a Minecraft server does, through Mojang's session server; your access token never leaves your game. Offline accounts can't use it.
 - **Settings > Multiplayer:** **Share without the server** (on by default), the **Relay** address (empty for Rainium's own), and its status.
+- **See myself as others see me** (on by default): on a server that shares cosmetics, you're drawn from the copy of your look that came back from the server or relay, uploaded and downloaded exactly as other players get it. Press F5 and what you see is what they see; it's a way to check sharing works without a second player. Your own layers are drawn instead until that copy is of your current look, in singleplayer, and while an editor is open. The line under the switch says which you're seeing.
 - **Not in singleplayer**, and not when you host a LAN world.
 - **The relay** is a Cloudflare Worker ([worker/](worker/README.md)). It keeps each file once, for everyone, whatever server it was shared on, and forgets files nobody has worn for a month. If it can't be reached, Rainium works as it does without it.
 

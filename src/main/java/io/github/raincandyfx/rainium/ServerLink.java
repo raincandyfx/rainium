@@ -170,6 +170,29 @@ final class ServerLink {
         send(NetProtocol.adminRun(List.of(args)));
     }
 
+    /**
+     * "See myself as others see me": whether you're drawn from the copy of your outfit that came back from
+     * the server or relay (uploaded, stored, downloaded and loaded exactly as another player's game does it)
+     * instead of your own layers. Only once that copy is of your current look, so you never see an old one;
+     * until then (and in singleplayer, or while an editor is open) your own layers are drawn as usual.
+     */
+    static boolean mirrored() { return mirrorState() == Mirror.ON; }
+
+    enum Mirror { ON, OFF, NOT_HERE, EDITING, SENDING, NOT_SHARED, LOADING }
+
+    static Mirror mirrorState() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!RainiumClient.ASSETS.editable().mirror) return Mirror.OFF;
+        if (!active || mc.player == null) return Mirror.NOT_HERE;
+        if (mc.gui.screen() instanceof RainiumScreen || mc.gui.screen() instanceof ReactScreen) return Mirror.EDITING;
+        if (dirtySince != 0 || building || lastState != RainiumClient.ASSETS.current()) return Mirror.SENDING;
+        if (myHash.isEmpty() || !ownAllowed) return Mirror.NOT_SHARED;
+        boolean back = false;
+        for (NetProtocol.Worn w : wornBy(mc.player.getUUID())) if (w.kind() == NetProtocol.KIND_OWN && w.hash().equals(myHash)) back = true;
+        if (!back) return Mirror.SENDING;   // uploading, or the server hasn't shared it (a notice in chat says why)
+        return RemoteOutfits.state(myHash) != null ? Mirror.ON : Mirror.LOADING;
+    }
+
     /** What a player wears according to the server (empty if nothing). */
     static List<NetProtocol.Worn> wornBy(UUID player) { return wearing.getOrDefault(player, List.of()); }
 

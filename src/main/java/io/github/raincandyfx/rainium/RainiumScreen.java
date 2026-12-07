@@ -1770,6 +1770,13 @@ public final class RainiumScreen extends Screen {
             else if (st == RelayLink.State.REFUSED || st == RelayLink.State.FAILED) color = WARN;
         }
         y = wrapped(g, x, y, w, status, color);
+        y = toggle(g, mx, my, x, y + 4, w, "mirror", c.mirror, () -> {
+            c.mirror = !c.mirror;
+            save();
+        });
+        ServerLink.Mirror ms = ServerLink.mirrorState();
+        if (ms != ServerLink.Mirror.OFF)
+            y = wrapped(g, x, y, w, Lang.t("mirror.status." + ms.name().toLowerCase(Locale.ROOT)), ms == ServerLink.Mirror.ON ? ACCENT : FAINT);
         y = wrapped(g, x, y + 2, w, Lang.t("relay.note"), FAINT);
         return y;
     }

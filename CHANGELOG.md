@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7
+
+- **See myself as others see me** (Settings > Multiplayer, on by default). On a server that shares cosmetics, whether it runs Rainium or goes through the relay, you're drawn from the copy of your look that came back from it. That copy was uploaded, stored and downloaded exactly as other players get it, so what you see in F5 is what they see. It's a way to check sharing works without a second player.
+- Your own layers are drawn until that copy is of your current look, in singleplayer, and while an editor is open. The line under the switch says which you're seeing and why.
+
 ## 1.1.6
 
 - **Every file is sent once.** Your look is now shared as a small list of settings plus your models and pictures, each by a fingerprint (hash). The server, the relay and other players keep what they've had, across servers and sessions.

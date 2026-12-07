@@ -51,6 +51,10 @@ public final class MeshRenderLayer extends RenderLayer<AvatarRenderState, Player
             drawWorn(ps, collector, light, state, worn, true, null);
             return;
         }
+        if (shared && isLocalPlayer(state.id) && ServerLink.mirrored()) {   // you, as everyone else's game draws you
+            drawWorn(ps, collector, light, state, worn, true, null);
+            return;
+        }
         if (shared && !ServerLink.ownAllowed()) {   // this server turned your own cosmetics off: only what it gives you shows
             if (!worn.isEmpty()) drawWorn(ps, collector, light, state, worn, false, null);
             return;
@@ -124,6 +128,11 @@ public final class MeshRenderLayer extends RenderLayer<AvatarRenderState, Player
                 submitAll(ps, collector, light, hurtOverlay, bones, use, os, r, new Where(key, state.x, state.y, state.z, false, state.id));
             }
         }
+    }
+
+    private static boolean isLocalPlayer(int entityId) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.player.getId() == entityId;
     }
 
     /** The UUID of the player drawn (yours when it's you). */
