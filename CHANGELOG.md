@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.10
+
+- **Fixed a big slowdown on busy servers when sharing is on.** Since the relay started confirming accounts in 1.1.9, shared outfits actually load, including the copy of your own look (for "See myself as others see me"). Any loaded outfit with reactions made Rainium watch every player on the server each tick, hundreds of them in a hub. Now only players who wear a reacting outfit are watched, plus whoever your own layers show on.
+- Outfits still downloading are no longer looked for on disk every frame.
+
 ## 1.1.9
 
 - **Your cosmetics now show on you in OneClient's title-screen lobby.** While PolyPlus draws its lobby it swaps in an invisible camera player, which Rainium took for you, so the "you" in the lobby got nothing. Rainium now counts any player with your account as you.

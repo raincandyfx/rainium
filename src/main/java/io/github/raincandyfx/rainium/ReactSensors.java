@@ -129,7 +129,9 @@ final class ReactSensors {
         if (!(e instanceof Player p) || usage.isEmpty()) return null;
         Minecraft mc = Minecraft.getInstance();
         boolean self = mc.player != null ? p.getUUID().equals(mc.player.getUUID()) : Self.isAccount(p);   // no player: you in a menu's lobby
-        if (!self && !usage.others() && !Self.is(p.getId(), usageFor)) return null;   // only your own layers react: don't watch anyone else
+        // only players something reacts on are watched: your own layers (on you, or on others if they show
+        // there), and whoever wears a shared outfit with reactions; not everyone on the server
+        if (!self && !usage.others() && !RemoteOutfits.reactsOn(p.getUUID()) && !Self.is(p.getId(), usageFor)) return null;
         Track t = tracks.computeIfAbsent(p.getUUID(), u -> new Track(u, self));
         t.id = p.getId();
         idToUuid.put(p.getId(), p.getUUID());
@@ -190,7 +192,7 @@ final class ReactSensors {
             usageRemote = remote;
             React.Usage before = usage;
             usage = RemoteOutfits.withRemote(React.usage(cfg));   // other players' outfits on a Rainium server react too
-            if (before.others() && !usage.others()) tracks.values().removeIf(t -> !t.self);
+            if (!usage.others()) tracks.values().removeIf(t -> !t.self && !RemoteOutfits.reactsOn(t.uuid));
         }
         if (level == null || usage.isEmpty()) {   // nothing reacts: watch nothing, remember nothing
             if (!tracks.isEmpty() || !lastAttacker.isEmpty() || lastLevel != null) clearAll();

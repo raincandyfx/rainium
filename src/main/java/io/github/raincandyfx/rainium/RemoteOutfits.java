@@ -64,9 +64,16 @@ final class RemoteOutfits {
     static Assets.State state(String hash) {
         Loaded l = loaded.get(hash);
         if (l != null) return l.state();
-        if (!loading.contains(hash) && !waiting.containsKey(hash) && Files.isRegularFile(file(hash)) && !recentlyFailed(hash)) loadFromDisk(hash);
+        if (loading.contains(hash) || waiting.containsKey(hash) || recentlyFailed(hash)) return null;
+        long now = System.nanoTime();
+        Long checked = absent.get(hash);
+        if (checked != null && now - checked < 1_000_000_000L) return null;   // looked on disk less than a second ago: not every frame
+        if (Files.isRegularFile(file(hash))) { absent.remove(hash); loadFromDisk(hash); }
+        else { if (absent.size() > 1024) absent.clear(); absent.put(hash, now); }
         return null;
     }
+
+    private static final Map<String, Long> absent = new HashMap<>();   // hash -> when it was last found missing on disk
 
     /** Whether a blob is here already (loaded, loading, or on disk): no need to download it. */
     static boolean have(String hash) {
@@ -366,12 +373,34 @@ final class RemoteOutfits {
 
     static int version() { return version; }
 
-    /** Your own reactions' needs, plus what the loaded outfits' reactions need (they're worn by others). */
+    private static final Set<String> reacting = new HashSet<>();   // loaded outfits that have reactions
+    private static int reactingVersion = -1;
+
+    /**
+     * Your own reactions' needs, plus what the loaded outfits' reactions need. Whether other players are
+     * watched stays your own layers' choice: someone wearing a reacting outfit is watched on their own
+     * (see {@link #reactsOn}), so a server full of players isn't all watched because a few wear one.
+     */
     static React.Usage withRemote(React.Usage mine) {
-        if (loaded.isEmpty()) return mine;
+        refreshReacting();
+        if (reacting.isEmpty()) return mine;
         Set<String> types = new HashSet<>(mine.types());
-        for (Loaded l : loaded.values()) types.addAll(React.usage(l.state().config()).types());
-        return types.isEmpty() ? React.Usage.NONE : new React.Usage(Set.copyOf(types), true);
+        for (String h : reacting) { Loaded l = loaded.get(h); if (l != null) types.addAll(React.usage(l.state().config()).types()); }
+        return new React.Usage(Set.copyOf(types), mine.others());
+    }
+
+    /** Whether this player wears a loaded outfit that reacts (so their movements need watching). */
+    static boolean reactsOn(java.util.UUID player) {
+        if (reacting.isEmpty() || player == null) return false;
+        for (NetProtocol.Worn w : ServerLink.wornBy(player)) if (reacting.contains(w.hash())) return true;
+        return false;
+    }
+
+    private static void refreshReacting() {
+        if (reactingVersion == version) return;
+        reactingVersion = version;
+        reacting.clear();
+        for (Map.Entry<String, Loaded> e : loaded.entrySet()) if (!React.usage(e.getValue().state().config()).isEmpty()) reacting.add(e.getKey());
     }
 
     /** Frees outfits nobody on the server wears any more. */
