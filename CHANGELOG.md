@@ -20,14 +20,10 @@ Changes since 1.1.0.
 - An on-screen subtitle placement was added.
 - Scatter styles, gradients and fonts were added.
 - Unsynced lyrics are now shown.
-
-### Upgrades
 - Lyric keybinds and commands were added.
 - Lyric fade options were added.
 
 ### Optimizations
-- Each file is sent only once.
-- Movement and reactions are calculated locally.
 - Performance on busy servers was improved.
 - Unused code was removed.
 
