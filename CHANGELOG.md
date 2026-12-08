@@ -2,37 +2,34 @@
 
 ## 1.2.0
 
-Rainium now shares cosmetics on any server, not just ones running it, and the lyrics got a lot of new looks. This release collects everything since 1.1.0 (the 1.1.1 to 1.1.10 dev builds).
+Changes since 1.1.0.
 
 ### Cosmetics on every server
-- **Players with Rainium see each other's cosmetics on any server**, through the Rainium relay, the way Online Emotes works for Emotecraft. If the server runs Rainium itself, the relay steps aside and the server handles it.
-- **The relay runs on Cloudflare**, so nobody has to host anything. Players only connect to the relay, never to each other, so nobody's IP address is shown to other players.
-- **Nobody can pretend to be you.** The relay checks your account with Mojang, the same way a server does. Your login token never leaves your game. Offline accounts can't use it.
-- **Only what you show on yourself is shared.** Layers you set to show on other people stay your own view. Lyrics are never shared.
-- **Light on the network.** Your look goes out as a small list of settings plus your models and pictures, and every file is sent only once:
-  - Changing a colour or a size sends only that list.
-  - Changing one picture sends only that picture.
-  - A look you've worn before sends nothing.
-  - Nothing is sent while the editor is open.
-  - How cosmetics move and react is worked out on each player's own computer, so nothing streams while you play.
-- **See myself as others see me** (on by default): press F5 and you're drawn from the copy that went to the relay and came back, so you can check sharing works without a second player.
-- **Settings > Multiplayer** has the switch for sharing, the relay address, its status, and the mirror switch.
-- **Server owners:** Rainium servers need 1.2.0, because the sharing protocol changed.
+- Cosmetics are shared on any server through the Rainium relay.
+- The relay is skipped on servers running Rainium.
+- Accounts are verified through Mojang.
+- IP addresses are not exposed to other players.
+- Only layers shown on the wearer are shared.
+- A mirror view was added for checking how a look is seen by others.
+- An updated protocol is required by Rainium servers.
 
 ### OneClient
-- Your cosmetics and reactions show on you in OneClient's title-screen lobby. Friends standing with you there only get layers you set to show on others.
+- Cosmetics are shown in the OneClient title-screen lobby.
 
 ### Lyrics
-- **Scatter has three styles:** Typed lines (Lyrics+-style lines typed out near your crosshair, shrinking as they fade), Words (the 1.1.0 look) and Video.
-- **Scatter colours and fonts:** peach, white, your own colour, rainbow, a colour per line, or gradients (Sunset, Ocean, Aurora, Candy, Fire, Gold or your own) running across, down, along the line, or shimmering. Eight fonts, six of them bundled.
-- **On screen:** a new placement that shows lyrics as subtitles. It has karaoke highlighting, lines that slide up, and settings for position, alignment, backdrop and shadow.
-- **Unsynced lyrics** show anyway, paced over the song.
-- **Fade when paused**, **In a fight** (show, dim or hide) and **Hide with F1**.
-- **Keys** (unbound by default) to switch lyrics on and off and nudge timing by 0.25 s, plus `/rainium lyrics` for the same from chat, and **Look this song up again**.
+- An on-screen subtitle placement was added.
+- Scatter styles, gradients and fonts were added.
+- Unsynced lyrics are now shown.
 
-### Fixes and cleanup
-- Fixed a big slowdown on busy servers, where Rainium was tracking every player on the server instead of only those wearing reacting outfits.
-- Removed unused code, including an early self-hosted relay and a peer-to-peer experiment.
+### Upgrades
+- Lyric keybinds and commands were added.
+- Lyric fade options were added.
+
+### Optimizations
+- Each file is sent only once.
+- Movement and reactions are calculated locally.
+- Performance on busy servers was improved.
+- Unused code was removed.
 
 ## 1.1.10
 
