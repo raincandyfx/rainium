@@ -445,7 +445,7 @@ window.startHero = (function () {
       tick();
     }
     for (const u of extra) { try { await (await fetch(u)).blob(); } catch (e) {} tick(); }
-    for (const u of ["img/glow.png", "img/readme/characters.png"]) { const im = new Image(); im.src = u; }
+    for (const u of ["img/readme/characters.png", "img/glow.png"]) { const im = new Image(); im.src = u; }
   }
 
   function load() {

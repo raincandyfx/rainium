@@ -314,6 +314,40 @@
   .media { margin: 0 0 20px; display: block; max-width: 100%; max-height: 30vh; width: auto; height: auto; border: 2px solid rgba(255,255,255,0.85); box-shadow: 6px 6px 0 var(--ink); background: rgba(5,11,51,0.5); }
   video.media { aspect-ratio: 720 / 900; }
 
+  /* Mockups of the in-game menus (Editor and Reactions panels). Sized with the box's width, so they scale as one picture. */
+  .mock { position: relative; container-type: inline-size; margin: 0 0 20px; border: 2px solid rgba(255,255,255,0.85); box-shadow: 6px 6px 0 var(--ink); overflow: hidden;
+    background: radial-gradient(80% 90% at 50% 0%, rgba(31,124,255,0.55), rgba(31,124,255,0) 70%), linear-gradient(180deg, #0d2a9e 0%, #06124f 100%); }
+  .mock * { box-sizing: border-box; }
+  .mk-ed { width: min(100%, calc(30vh * 1.78)); aspect-ratio: 16 / 9; }
+  .mk-tabs { position: absolute; left: 3cqw; top: 2.6cqw; display: flex; gap: 1.6cqw; }
+  .mk-tabs span { font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 3.4cqw; line-height: 1; text-transform: uppercase; color: var(--menu); padding: 0.4cqw 2.4cqw 0.3cqw 1cqw; }
+  .mk-tabs span.on { background: var(--paper); color: var(--red); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+  .mk-word { position: absolute; right: -1cqw; bottom: -3cqw; font-style: italic; font-weight: 900; font-stretch: 72%; font-size: 17cqw; line-height: 1; color: rgba(255,255,255,0.06); text-transform: uppercase; pointer-events: none; }
+  .mk-layers { position: absolute; left: 3cqw; top: 10cqw; width: 26cqw; }
+  .mk-h { font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 2.2cqw; letter-spacing: 0.04em; color: var(--cyan); margin-bottom: 1cqw; text-transform: uppercase; }
+  .mk-row { display: flex; align-items: center; gap: 1.2cqw; padding: 0.9cqw 1cqw; font-family: "Inter", system-ui, sans-serif; font-size: 2.1cqw; line-height: 1; color: #dfe5f5; }
+  .mk-row i { width: 2cqw; height: 2cqw; border: 0.3cqw solid var(--paper); flex: none; }
+  .mk-row i.on { background: var(--cyan); border-color: var(--cyan); }
+  .mk-row.sel { background: var(--paper); color: var(--ink); box-shadow: inset 0 -0.5cqw 0 var(--red); font-weight: 600; }
+  .mk-row.sel i { border-color: var(--ink); }
+  .mk-row.in { padding-left: 4.4cqw; }
+  .mk-player { position: absolute; left: 31cqw; bottom: 2cqw; height: 44cqw; width: auto; filter: drop-shadow(0.8cqw 0.8cqw 0 rgba(5,11,51,0.55)); }
+  .mk-props { position: absolute; right: 3cqw; top: 10cqw; width: 34cqw; }
+  .mk-prop { display: flex; justify-content: space-between; align-items: center; padding: 0.7cqw 0; font-family: "Inter", system-ui, sans-serif; font-size: 2.1cqw; line-height: 1; color: #dfe5f5; }
+  .mk-prop b { font-weight: 600; color: var(--paper); background: rgba(5,11,51,0.75); border: 0.2cqw solid rgba(255,255,255,0.35); border-radius: 2cqw; padding: 0.6cqw 1.8cqw; min-width: 13cqw; text-align: center; }
+  .mk-prop b.glow { color: var(--cyan); text-shadow: 0 0 1.2cqw rgba(72,230,255,0.9); }
+  .mk-h + .mk-prop, .mk-prop + .mk-h { margin-top: 0; }
+  .mk-prop + .mk-h { margin-top: 2cqw; }
+
+  .mk-re { width: min(100%, calc(30vh * 2)); aspect-ratio: 2 / 1; background-image: radial-gradient(rgba(255,255,255,0.13) 0.25cqw, transparent 0.3cqw), linear-gradient(180deg, #0d2a9e 0%, #06124f 100%); background-size: 4cqw 4cqw, auto; }
+  .mk-re svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mk-re path { fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 0.6; }
+  .nd { position: absolute; left: calc(var(--x) * 0.5cqw); top: calc(var(--y) * 0.5cqw); width: 30cqw; background: rgba(5,11,51,0.9); border: 0.3cqw solid var(--c); box-shadow: 0.8cqw 0.8cqw 0 rgba(5,11,51,0.6); }
+  .nd.sm { width: 18cqw; }
+  .nd b { display: block; padding: 0.7cqw 1.4cqw 0.6cqw; background: var(--c); color: var(--ink); font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 2.8cqw; line-height: 1; text-transform: uppercase; }
+  .nd b small { display: block; font-style: normal; font-weight: 700; font-stretch: 100%; font-size: 1.5cqw; letter-spacing: 0.08em; opacity: 0.7; margin-bottom: 0.3cqw; }
+  .nd span { display: block; padding: 1cqw 1.4cqw 1.1cqw; font-family: "Inter", system-ui, sans-serif; font-size: 1.8cqw; line-height: 1.3; color: #dfe5f5; }
+  .nd.ev { --c: #ffd23f; } .nd.st { --c: var(--cyan); } .nd.lg { --c: #b48cff; } .nd.ac { --c: var(--pink); }
   /* Small pictures made of type, for the features that have no recording */
   .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 4px 0 22px; }
   .chain span { padding: 6px 14px 5px; font-style: italic; font-weight: 900; font-stretch: 75%; font-size: clamp(1rem, 2.6vh, 1.35rem); line-height: 1; text-transform: uppercase; color: var(--ink); transform: skewX(-12deg); }
@@ -537,7 +571,23 @@
           <p>Each object and material in the file becomes its own part with its own texture. Attach parts to your body, head, arms or legs. Parts on your arms and legs move with them.</p>
         </div></div>
         <div class="panel" id="f-editor" role="tabpanel"><span class="who">Editor</span><div class="box">
-          <img class="media" src="img/glow.png" alt="A pink halo glowing above a player at night" width="1400" height="888" loading="lazy">
+          <div class="mock mk-ed" role="img" aria-label="The editor: Add, Edit and Settings tabs, a list of layers, the player in the middle, and the selected layer's settings on the right.">
+            <span class="mk-word" aria-hidden="true">Edit</span>
+            <div class="mk-tabs"><span>Add</span><span class="on">Edit</span><span>Settings</span></div>
+            <div class="mk-layers"><div class="mk-h">Layers</div>
+              <div class="mk-row"><i class="on"></i>Angel set</div>
+              <div class="mk-row in sel"><i class="on"></i>Gold halo</div>
+              <div class="mk-row in"><i class="on"></i>Sparkles</div>
+              <div class="mk-row"><i></i>Red wings</div></div>
+            <img class="mk-player" src="hero/halo/00.webp" alt="" loading="lazy">
+            <div class="mk-props"><div class="mk-h">Look</div>
+              <div class="mk-prop">Texture<b>halo.png</b></div>
+              <div class="mk-prop">Style<b class="glow">Glow</b></div>
+              <div class="mk-prop">Hue<b>+24°</b></div>
+              <div class="mk-h">Placement</div>
+              <div class="mk-prop">Attached to<b>Head</b></div>
+              <div class="mk-prop">Size<b>100%</b></div></div>
+          </div>
           <p>Press <kbd>K</kbd> in game to open the editor. Change the texture, colour, glow, size, position and angle, and your player updates as you go. It saves on its own, and Undo is always there.</p>
           <p>Glowing parts stay bright in the dark. You can save a transparent picture of your look, or record it as PNG frames for a video.</p>
         </div></div>
@@ -547,8 +597,18 @@
           <p>You choose when particles appear (always, while moving, or more the faster you go), where they start, and how they move. They can follow you or stay behind as a trail.</p>
         </div></div>
         <div class="panel" id="f-reactions" role="tabpanel"><span class="who">Reactions</span><div class="box">
-          <div class="chain" role="img" aria-label="Example: when you are hurt and your health is low, the cosmetic flashes red and shakes."><span class="ev">Hurt</span><i></i><span class="st">Low health</span><i></i><span class="ac">Flash red</span><span class="ac">Shake</span></div>
-          <p>A cosmetic can react to what happens to you. It can flash when you're hurt, glow while you're in combat, spin while you sprint, or show up when your opponent uses a totem.</p>
+          <div class="mock mk-re" role="img" aria-label="A reaction in the node editor: Hurt and Health below 30% go into And, which makes the cosmetic tint red and shake.">
+            <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M68 22 C80 22, 76 44, 88 44"/><path d="M68 69 C80 69, 76 52, 88 52"/>
+              <path d="M124 46 C136 46, 132 24, 142 24"/><path d="M124 50 C136 50, 132 72, 142 72"/>
+            </svg>
+            <div class="nd ev" style="--x:8;--y:12"><b><small>Event</small>Hurt</b><span>You take damage.</span></div>
+            <div class="nd st" style="--x:8;--y:58"><b><small>State</small>Health</b><span>Below 30%</span></div>
+            <div class="nd lg sm" style="--x:88;--y:38"><b><small>Logic</small>And</b><span>Both at once</span></div>
+            <div class="nd ac" style="--x:142;--y:12"><b><small>Action</small>Tint</b><span>Red · in 0.1s · out 0.4s</span></div>
+            <div class="nd ac" style="--x:142;--y:60"><b><small>Action</small>Shake</b><span>Strong · hold 0.3s</span></div>
+          </div>
+          <p>A cosmetic can react to what happens to you. It can turn red and shake when you're hurt at low health, glow while you're in combat, spin while you sprint, or show up when your opponent uses a totem.</p>
           <p>You connect events to actions in a node editor, or start from one of the examples. Every action fades in and out smoothly.</p>
         </div></div>
         <div class="panel" id="f-lyrics" role="tabpanel"><span class="who">Lyrics</span><div class="box">
