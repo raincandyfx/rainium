@@ -22,13 +22,18 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - name: Display
-        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri mesa-utils
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libegl1 mesa-utils mesa-vulkan-drivers libvulkan1
       - name: Run the test game
+        timeout-minutes: 20
         shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.6'
+          SDL_VIDEODRIVER: x11
         run: |
           set -o pipefail
           mkdir -p shots
-          xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --stacktrace --console=plain 2>&1 | tee shots/gradle.log
+          xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX +render -noreset" ./gradlew runClientGameTest --stacktrace --console=plain 2>&1 | tee shots/gradle.log
       - name: Keep the pictures
         if: always()
         shell: bash
