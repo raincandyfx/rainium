@@ -321,12 +321,6 @@
   .chain span { padding: 6px 14px 5px; font-style: italic; font-weight: 900; font-stretch: 75%; font-size: clamp(1rem, 2.6vh, 1.35rem); line-height: 1; text-transform: uppercase; color: var(--ink); transform: skewX(-12deg); }
   .chain .ev { background: #ffd23f; } .chain .st { background: var(--cyan); } .chain .ac { background: var(--pink); color: var(--paper); }
   .chain i { width: 26px; height: 3px; background: var(--paper); }
-  .words { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 22px; font-style: italic; font-weight: 900; font-stretch: 80%; text-transform: uppercase; line-height: 1; }
-  .words .cream { padding: 5px 12px 4px; background: #fff1b0; color: var(--ink); font-size: clamp(1.1rem, 3vh, 1.6rem); transform: rotate(-3deg); }
-  .words .thin { font-style: normal; font-weight: 300; font-stretch: 100%; letter-spacing: 0.08em; text-transform: lowercase; font-size: clamp(1.3rem, 3.6vh, 2rem); }
-  .words .big { font-stretch: 125%; font-size: clamp(2rem, 6vh, 3.2rem); text-shadow: 4px 4px 0 var(--red); }
-  .words .small { font-family: "Inter", system-ui, sans-serif; font-style: normal; font-weight: 400; font-stretch: 100%; text-transform: none; font-size: clamp(0.85rem, 2.1vh, 1.05rem); color: #ff9fd8; }
-  .words .cyan { padding: 3px 12px 2px; background: var(--cyan); color: var(--ink); font-size: clamp(1.2rem, 3.4vh, 1.8rem); transform: rotate(2deg); }
 
   /* Bottom right on every inner page: what the page is about, the line, the keys. Same as the home page's. */
   body[data-page="home"] .prompts { display: none; }
@@ -554,7 +548,7 @@
           <p>You connect events to actions in a node editor, or start from one of the examples. Every action fades in and out smoothly.</p>
         </div></div>
         <div class="panel" id="f-lyrics" role="tabpanel"><span class="who">Lyrics</span><div class="box">
-          <div class="words" role="img" aria-label="Example: a lyric line whose words appear one by one, on the beat."><span class="cream">Every</span><span class="thin">word</span><span class="big">lands</span><span class="small">on the</span><span class="cyan">beat</span></div>
+          <img class="media shot" src="img/lyrics.jpg" alt="Lyrics in the world: the line &ldquo;is turning gold&rdquo; floats beside a player wearing the Gold halo" width="1280" height="720" loading="lazy">
           <p>Rainium can show the lyrics of the song playing on your computer, in time with the music. On Windows it works with any player in the volume controls, like Spotify or a browser. On macOS it works with Spotify and Apple Music, and on Linux through playerctl.</p>
           <p>The lyrics can float in the world, sit beside the player you're fighting, scatter around your crosshair, or show on screen like subtitles. They're only on your screen and are never shared.</p>
         </div></div>
