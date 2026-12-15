@@ -50,6 +50,20 @@ public class SiteShots implements FabricClientGameTest {
             ctx.waitTicks(20);
             ctx.takeScreenshot("reactions_action");
             ctx.setScreen(() -> null);
+
+            // Lyrics: the built-in demo song (15 s, four lines), as a music video in front of you
+            ctx.runOnClient(mc -> {
+                LayerConfig.LyricsSettings ly = RainiumClient.ASSETS.editable().lyrics;
+                ly.enabled = true;
+                ly.demo = true;
+                ly.video = true;
+                ly.placement = 0;
+            });
+            ctx.waitTicks(40);
+            for (int i = 0; i < 12; i++) { ctx.takeScreenshot("lyrics_first_" + i); ctx.waitTicks(25); }
+            ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+            ctx.waitTicks(10);
+            for (int i = 0; i < 12; i++) { ctx.takeScreenshot("lyrics_third_" + i); ctx.waitTicks(25); }
         }
     }
 
