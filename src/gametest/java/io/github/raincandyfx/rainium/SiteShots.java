@@ -19,8 +19,7 @@ public class SiteShots implements FabricClientGameTest {
         ctx.runOnClient(mc -> mc.options.guiScale().set(3));
         ctx.waitTicks(5);
         try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
-            sp.getClientWorld().waitForChunksRender();
-            ctx.waitTicks(60);
+            ctx.waitTicks(120);
 
             AtomicReference<RainiumScreen> ed = new AtomicReference<>();
             ctx.setScreen(() -> { RainiumScreen s = new RainiumScreen(); ed.set(s); return s; });
