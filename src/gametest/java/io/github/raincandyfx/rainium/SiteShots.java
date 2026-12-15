@@ -58,7 +58,7 @@ public class SiteShots implements FabricClientGameTest {
             ctx.runOnClient(mc -> {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                 yaw0[0] = mc.player.getYRot();
-                look(mc, yaw0[0] - 40);
+                look(mc, yaw0[0] - 22);
                 LayerConfig.LyricsSettings ly = RainiumClient.ASSETS.editable().lyrics;
                 ly.placement = 2;
                 ly.scatterSpreadPct = 35;
@@ -69,17 +69,18 @@ public class SiteShots implements FabricClientGameTest {
                 ly.demo = true;
                 ly.enabled = true;   // the demo song starts on the next tick, at 0 s
             });
-            ctx.waitTicks(4);
-            ctx.takeScreenshot("turned_left");
-            ctx.waitTicks(54);   // 2.9 s
-            ctx.runOnClient(mc -> look(mc, yaw0[0] + 40));
-            ctx.waitTicks(4);
-            ctx.takeScreenshot("turned_right");
-            ctx.waitTicks(12);   // 3.7 s: the second line has started
+            // Wait on the demo song's own clock (it loops every 15 s): line 1 at 0 s, line 2 at 3.4 s
+            ctx.waitFor(mc -> NowPlaying.demo && song() >= 0.5 && song() < 3.0);
+            ctx.waitFor(mc -> song() >= 3.0 && song() < 3.4);
+            ctx.runOnClient(mc -> look(mc, yaw0[0] + 22));
+            ctx.waitFor(mc -> song() >= 3.9 && song() < 6.0);
             ctx.runOnClient(mc -> look(mc, yaw0[0]));
-            for (int i = 0; i < 24; i++) { ctx.takeScreenshot("scatter_" + i); ctx.waitTicks(5); }
+            ctx.waitTicks(4);
+            for (int i = 0; i < 20; i++) { ctx.takeScreenshot("scatter_" + i); ctx.waitTicks(4); }
         }
     }
+
+    private static double song() { return NowPlaying.demo ? NowPlaying.demoTrack().position() : -1; }
 
     private static void look(Minecraft mc, float yaw) {
         mc.player.setYRot(yaw);
