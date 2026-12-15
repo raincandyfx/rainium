@@ -101,7 +101,6 @@
     70% { clip-path: polygon(15.56% 10%, 19.44% 83.33%, 77.78% 46.67%); }
     to { clip-path: polygon(15.56% 10%, 19.44% 83.33%, 75.56% 46.67%); }
   }
-  #pg-download .pick::before { background: rgba(240, 22, 58, 0.85); }
 
   /* ============ Sea and moving water light ============ */
   .sea { position: fixed; inset: 0; z-index: 0; }
@@ -111,10 +110,6 @@
       radial-gradient(120% 85% at 20% -10%, var(--surface) 0%, rgba(79,214,255,0) 50%),
       linear-gradient(178deg, var(--bright) 0%, var(--sea) 46%, var(--deep) 100%); }
   .sea::after { opacity: 0; background: var(--mood, none); }
-  body[data-page="particles"] .sea::after { --mood: radial-gradient(80% 60% at 70% 15%, #3a1f9a 0%, rgba(58,31,154,0) 60%), linear-gradient(180deg, #0d1048 0%, #050826 100%); opacity: 1; }
-  body[data-page="models"] .sea::after { --mood: radial-gradient(100% 80% at 20% 0%, #c6f8ff 0%, rgba(198,248,255,0) 55%), linear-gradient(170deg, #48e6ff 0%, #22b8f0 45%, #1a7ee6 100%); opacity: 1; }
-  body[data-page="extras"] .sea::after { --mood: radial-gradient(70% 60% at 8% 0%, #8e1038 0%, rgba(142,16,56,0) 62%), radial-gradient(60% 60% at 100% 100%, #5a24a6 0%, rgba(90,36,166,0) 65%), linear-gradient(180deg, #120a3a 0%, #070420 100%); opacity: 1; }
-  body[data-page="updates"] .sea::after { --mood: linear-gradient(175deg, #10237f 0%, #08144f 55%, #040a2e 100%); opacity: 1; }
   .caustics { position: fixed; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
     -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.1) 100%);
             mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.1) 100%); }
@@ -123,7 +118,6 @@
   .still-water { opacity: 0.18;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1600'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.0042 0.0066' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -3.4 0 0 0 1.05'/%3E%3C/filter%3E%3Crect width='1600' height='1600' filter='url(%23c)'/%3E%3C/svg%3E") center / cover no-repeat; }
   body.live-water .still-water { display: none; }
-  body[data-page="download"] .caustics, body[data-page="particles"] .caustics, body[data-page="extras"] .caustics { opacity: 0.2; }
 
   /* ============ Wipe between pages ============ */
   .wipe { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
@@ -145,28 +139,7 @@
   .fit { height: 100%; max-width: 1280px; margin: 0 auto; padding: var(--top) var(--gutter) var(--bottom); display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 3vh, 34px); }
   .ptitle { font-size: clamp(2.8rem, 9vh, 5.4rem); align-self: flex-start; }
 
-  .topbar { position: fixed; z-index: 10; inset: 0 0 auto 0; height: 76px; display: flex; align-items: center; padding: 0 var(--gutter); pointer-events: none; }
-  .topbar > * { pointer-events: auto; }
-  body[data-page="home"] .topbar, body[data-page="home"] .prompts { display: none; }
-  .crumbs { display: flex; align-items: center; gap: 10px; text-decoration: none; font-style: italic; font-weight: 900; font-stretch: 72%; font-size: 1.5rem; text-transform: uppercase; }
-  .crumbs img { width: 34px; height: 34px; border: 2px solid var(--paper); transform: rotate(-6deg); box-shadow: 3px 3px 0 var(--ink); }
-  body[data-page="download"] .crumbs, body[data-page="models"] .crumbs { color: var(--ink); }
 
-  /* Bottom-right prompts, like the game's button hints */
-  .prompts { position: fixed; z-index: 10; right: 0; bottom: 22px; display: flex; flex-direction: column; align-items: flex-end; }
-  .prompts .line { width: min(560px, 60vw); height: 2px; background: currentColor; margin-bottom: 8px; }
-  .prompts nav { display: flex; gap: 22px; padding-right: var(--gutter); }
-  .prompts a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-style: italic; font-weight: 800; font-stretch: 75%; font-size: 1.35rem; }
-  .prompts a:hover { color: var(--cyan); }
-  .key { display: inline-grid; place-items: center; min-width: 1.15em; height: 1.15em; padding: 0 0.2em; border-radius: 1em; background: var(--paper); color: var(--ink);
-    font-style: normal; font-weight: 800; font-stretch: 85%; font-size: 0.8em; line-height: 1; }
-  body[data-page="download"] .prompts, body[data-page="models"] .prompts { color: var(--ink); }
-  body[data-page="updates"] .prompts { left: 0; padding-top: 34px; bottom: 0; padding-bottom: 22px; background: linear-gradient(180deg, rgba(4,10,46,0) 0%, rgba(4,10,46,0.96) 45%); }
-  body[data-page="download"] .key, body[data-page="models"] .key { background: var(--ink); color: var(--paper); }
-
-  .card { background: var(--paper); color: var(--ink); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); filter: drop-shadow(7px 7px 0 rgba(5,11,51,0.55)); }
-  .card a { color: var(--sea); }
-  .card code { background: #eef2ff; border-color: var(--line); color: var(--ink); }
 
   /* Picture slots: a file at data-img replaces the frame automatically */
   .ph { position: relative; margin: 0; aspect-ratio: var(--ar, 16 / 9); overflow: hidden; display: grid; place-content: center; text-align: center; padding: 14px;
@@ -178,9 +151,6 @@
   .ph.has { padding: 0; outline: 0; background: none; display: block; }
   .ph.has img, .ph.has video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  .btn { display: inline-flex; flex-direction: column; gap: 2px; text-decoration: none; padding: 12px 40px 12px 22px; line-height: 1;
-    clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 2rem; text-transform: uppercase; }
-  .btn small { font-style: normal; font-weight: 500; font-stretch: 100%; text-transform: none; font-size: 0.8rem; }
 
   /* ============ HOME ============ */
   .home { position: absolute; inset: 0; overflow: hidden; }
@@ -256,7 +226,7 @@
   /* ============ INTRO: a blank white page with a prompt, until the visitor clicks or presses a key ============ */
   .intro { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; cursor: pointer; outline: none; background: var(--paper); color: var(--ink); overflow: hidden; }
   .intro-on .intro, .intro.panning { display: grid; }
-  .intro-on .page, .intro-on .topbar, .intro-on .prompts { visibility: hidden; opacity: 0; }
+  .intro-on .page, .intro-on .prompts { visibility: hidden; opacity: 0; }
   .intro-on .pick .r { visibility: hidden !important; }
   .intro-hint { margin: 0; font-style: italic; font-weight: 900; font-stretch: 75%; font-size: clamp(1.2rem, 2.4vw, 1.6rem); text-transform: uppercase; letter-spacing: 0.06em;
     opacity: 0; animation: hintIn 0.6s 0.4s both, hintPulse 2.4s 1s ease-in-out infinite; }
@@ -275,7 +245,7 @@
   .menu { position: absolute; z-index: 5; left: 33vw; top: 51%; transform: translateY(-50%) rotate(-11deg); }
   .menu ol { list-style: none; margin: 0; padding: 0; }
   .menu li { margin-left: var(--x); margin-top: var(--y, 0); line-height: 0.8; }
-  .menu a { display: inline-block; text-decoration: none; color: var(--menu); font-size: clamp(2.65rem, 8.2vh, 5.4rem); letter-spacing: -0.02em;
+  .menu a { display: inline-block; text-decoration: none; color: var(--menu); font-size: clamp(3rem, 10.4vh, 6.4rem); letter-spacing: -0.02em;
     text-shadow: 0 2px 14px rgba(5,11,51,0.25); transition: transform 0.16s cubic-bezier(.2,.9,.3,1.4); transform-origin: left center;
     transform: rotate(var(--r, 0deg)) scale(var(--s, 1)); }
   .menu a.sel { transform: rotate(calc(var(--r, 0deg) - 3deg)) scale(calc(var(--s, 1) * 1.2)); }
@@ -297,264 +267,173 @@
   .command .keys { padding-right: calc(var(--gutter) + 5px); display: flex; gap: 20px; justify-content: flex-end; font-style: italic; font-weight: 800; font-stretch: 75%; font-size: 1.35rem; }
   .command .keys span { display: inline-flex; align-items: center; gap: 7px; }
 
-  /* ============ FEATURES ============ */
-  .feat { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
-  .claims { list-style: none; padding: 0; margin: 0; }
-  .claims li { font-size: clamp(2.4rem, 8vh, 4.8rem); text-shadow: 4px 4px 0 var(--ink); }
-  .claims li:nth-child(even) { color: var(--menu); padding-left: 0.5em; }
-  .feat .lede { margin-top: 2.4vh; font-size: 1.2rem; font-weight: 500; max-width: 30ch; }
-  .tiles { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.6vh, 26px) 24px; }
-  .tile-card { padding: 0 0 14px; }
-  .tile-card:nth-child(1) { transform: rotate(-2deg); }
-  .tile-card:nth-child(2) { transform: rotate(1.5deg) translateY(10px); }
-  .tile-card:nth-child(3) { transform: rotate(1deg); }
-  .tile-card:nth-child(4) { transform: rotate(-1.5deg) translateY(10px); }
-  .tile-card .ph { aspect-ratio: auto; height: clamp(80px, 17vh, 190px); margin-bottom: 10px; }
-  /* Clip tiles: the card's white and cut corner move to ::before, so the characters can spill past every edge,
-     and each character carries its own shadow (a shadow on the whole card would be hidden behind the white). */
-  .tile-card:has(.clips) { position: relative; z-index: 3; clip-path: none; filter: none; background: none; }
-  .tile-card:has(.clips)::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--paper);
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
-  .tile-card:has(.clips) h2, .tile-card:has(.clips) p { position: relative; z-index: 1; }
-  .tile-card .ph.clips { padding: 0; outline: 0; background: none; display: block; overflow: visible; clip-path: inset(-100vh -100vw 0 -100vw); }
-  .tile-card .ph.clips canvas { position: absolute; display: block; filter: drop-shadow(5px 5px 0 rgba(5,11,51,0.55)); }
-  .tile-card .ph[data-img$="glow.png"] { height: auto; aspect-ratio: 1400 / 888; }
-  .tile-card .ph[data-img$="textures.png"] { height: auto; aspect-ratio: 1300 / 730; }
-  .tile-card h2, .tile-card p { padding: 0 16px; }
-  .tile-card h2 { font-size: 1.35rem; }
-  .tile-card p { color: var(--grey); font-size: 0.95rem; margin-top: 2px; }
+  /* ============ Inner pages: the landing page's band, list and description, on every page ============ */
+  .inner { position: absolute; inset: 0; overflow: hidden; }
+  .inner .strip { display: block; }
+  .inner .strip:focus-visible { outline: none; }
+  .inner .strip:hover text:not(.echo), .inner .strip:focus-visible text:not(.echo) { fill: var(--sea); }
+  .area { position: absolute; z-index: 3; left: calc(clamp(140px, 15vw, 270px) + clamp(20px, 3.4vw, 60px)); right: var(--gutter); top: 74px; bottom: 150px;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3.4vw, 56px); align-items: center; }
+  .area.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
-  /* ============ DOWNLOAD (light) ============ */
-  #pg-download { background: #f6f8ff; color: var(--ink); }
-  #pg-download::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(105deg, transparent 0 56%, rgba(20,54,201,0.07) 56% 74%, transparent 74%),
-                repeating-linear-gradient(-62deg, rgba(20,54,201,0.05) 0 2px, transparent 2px 34px); }
-  #pg-download .fit { position: relative; }
-  #pg-download a { color: var(--sea); }
-  #pg-download code { background: #fff; border-color: var(--line); color: var(--ink); }
-  .save { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
-  .bigver { font-style: italic; font-weight: 900; font-stretch: 100%; line-height: 0.8; letter-spacing: -0.05em; margin: 1vh 0 1.4vh -0.04em;
-    font-size: clamp(5rem, 24vh, 13rem); color: var(--sea); text-shadow: 8px 8px 0 var(--cyan); font-variant-numeric: tabular-nums; }
-  .cap { font-weight: 700; font-stretch: 85%; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.95rem; color: var(--grey); }
-  .save .btn { margin-top: 3vh; background: var(--ink); color: var(--paper); filter: drop-shadow(6px 6px 0 var(--cyan)); }
-  #pg-download .save .btn { color: var(--paper); }
-  .save .btn:hover { background: var(--sea); }
-  .save .btn small { color: var(--haze); }
-  .srvnote { margin-top: 1.2vh; max-width: 34rem; font-weight: 500; font-size: 0.85rem; opacity: 0.85; }
-  .dlcount { margin-top: 1.6vh; font-weight: 700; font-size: 0.95rem; opacity: 0.9; }
-  .dlcount b { font-style: italic; font-weight: 900; font-size: 1.15rem; }
+  /* The list: like the home menu, smaller. One item is always selected. */
+  .list { list-style: none; margin: 0; padding: 0; transform: rotate(-6deg); transform-origin: left center; }
+  .list li { margin-left: var(--x, 0); line-height: 0.86; }
+  .list li + li { margin-top: 1.3vh; }
+  .list li:nth-child(5n+1) { --x: 0.6em; --r: -1.5deg; }
+  .list li:nth-child(5n+2) { --x: 0;     --r: 1deg; }
+  .list li:nth-child(5n+3) { --x: 0.9em; --r: -2.5deg; }
+  .list li:nth-child(5n+4) { --x: 0.3em; --r: 0.5deg; }
+  .list li:nth-child(5n)   { --x: 1.2em; --r: 2deg; }
+  .list button { all: unset; position: relative; z-index: 0; display: inline-block; padding: 0.04em 0.3em 0 0.2em; cursor: pointer; color: var(--menu);
+    font-style: italic; font-weight: 900; font-stretch: 72%; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.01em;
+    font-size: clamp(1.7rem, 6vh, 3.6rem); text-shadow: 0 2px 14px rgba(5,11,51,0.25); white-space: nowrap;
+    transform: rotate(var(--r, 0deg)); transform-origin: left center; transition: transform 0.16s cubic-bezier(.2,.9,.3,1.4); }
+  .list button.sel { transform: rotate(calc(var(--r, 0deg) - 2deg)) scale(1.1); }
+  .list button:hover:not(.sel) { color: var(--paper); }
+  .list button:focus-visible { outline: none; }
+  .list.small button { font-size: clamp(1.15rem, 3.7vh, 2.1rem); }
+  .list.small li { line-height: 1; margin-bottom: 0.35em; }
+  .list.small button { transform: none; white-space: normal; max-width: 100%; box-sizing: border-box; } .list.small button.sel { transform: scale(1.06); }
+
+  /* The panel: a dialogue box like the game's, with the selected item's name on a tab */
+  .panels { position: relative; min-width: 0; align-self: center; }
+  .panel { position: relative; padding-top: 16px; }
+  .js .panel:not(.on) { display: none; }
+  .panel.on .box > * { animation: fadeup 0.25s ease-out both; }
+  .who { position: absolute; left: 22px; top: 0; z-index: 1; background: var(--paper); color: var(--ink); padding: 3px 24px 3px 12px; clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+    font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 1.05rem; line-height: 1.3; text-transform: uppercase; }
+  .box { position: relative; background: rgba(5,11,51,0.86); border: 2px solid rgba(255,255,255,0.85); padding: 30px 32px 26px;
+    max-height: calc(100vh - 74px - 150px - 16px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.4) transparent;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
+  .box p, .box li { font-family: "Inter", system-ui, sans-serif; color: #dfe5f5; font-size: clamp(0.92rem, 2.2vh, 1.06rem); line-height: 1.6; max-width: 56ch; }
+  .box p + p { margin-top: 0.75em; }
+  .box a { color: var(--cyan); }
+  .box b { color: var(--paper); font-weight: 600; }
+  .box code { font-size: 0.86em; }
+  .media { margin: 0 0 20px; display: block; max-width: 100%; max-height: 30vh; width: auto; height: auto; border: 2px solid rgba(255,255,255,0.85); box-shadow: 6px 6px 0 var(--ink); background: rgba(5,11,51,0.5); }
+  video.media { aspect-ratio: 720 / 900; }
+
+  /* Small pictures made of type, for the features that have no recording */
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 4px 0 22px; }
+  .chain span { padding: 6px 14px 5px; font-style: italic; font-weight: 900; font-stretch: 75%; font-size: clamp(1rem, 2.6vh, 1.35rem); line-height: 1; text-transform: uppercase; color: var(--ink); transform: skewX(-12deg); }
+  .chain .ev { background: #ffd23f; } .chain .st { background: var(--cyan); } .chain .ac { background: var(--pink); color: var(--paper); }
+  .chain i { width: 26px; height: 3px; background: var(--paper); }
+  .words { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 22px; font-style: italic; font-weight: 900; font-stretch: 80%; text-transform: uppercase; line-height: 1; }
+  .words .cream { padding: 5px 12px 4px; background: #fff1b0; color: var(--ink); font-size: clamp(1.1rem, 3vh, 1.6rem); transform: rotate(-3deg); }
+  .words .thin { font-style: normal; font-weight: 300; font-stretch: 100%; letter-spacing: 0.08em; text-transform: lowercase; font-size: clamp(1.3rem, 3.6vh, 2rem); }
+  .words .big { font-stretch: 125%; font-size: clamp(2rem, 6vh, 3.2rem); text-shadow: 4px 4px 0 var(--red); }
+  .words .small { font-family: "Inter", system-ui, sans-serif; font-style: normal; font-weight: 400; font-stretch: 100%; text-transform: none; font-size: clamp(0.85rem, 2.1vh, 1.05rem); color: #ff9fd8; }
+  .words .cyan { padding: 3px 12px 2px; background: var(--cyan); color: var(--ink); font-size: clamp(1.2rem, 3.4vh, 1.8rem); transform: rotate(2deg); }
+
+  /* Bottom right on every inner page: what the page is about, the line, the keys. Same as the home page's. */
+  body[data-page="home"] .prompts { display: none; }
+  .prompts { position: fixed; z-index: 10; right: 0; bottom: 22px; text-align: right; }
+  .prompts .about { margin: 0 0 10px auto; padding-right: var(--gutter); width: min(560px, 46vw); font-family: "Inter", system-ui, sans-serif; color: #bcc4dc;
+    font-size: clamp(0.82rem, 1.9vh, 1rem); line-height: 1.5; text-shadow: 0 1px 8px rgba(5,11,51,0.45); }
+  .prompts .about a { color: var(--paper); }
+  .prompts .line { width: min(560px, 46vw); margin-left: auto; height: 2px; background: var(--paper); margin-top: 4px; margin-bottom: 8px; }
+  .prompts nav { padding-right: calc(var(--gutter) + 5px); display: flex; gap: 20px; justify-content: flex-end; flex-wrap: wrap; }
+  .prompts a, .prompts nav > span { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-style: italic; font-weight: 800; font-stretch: 75%; font-size: 1.35rem; }
+  .prompts a:hover { color: var(--cyan); }
+  .key { display: inline-grid; place-items: center; min-width: 1.15em; height: 1.15em; padding: 0 0.2em; border-radius: 1em; background: var(--paper); color: var(--ink);
+    font-style: normal; font-weight: 800; font-stretch: 85%; font-size: 0.8em; line-height: 1; }
+
+  /* ============ DOWNLOAD ============ */
+  .dl { min-width: 0; }
+  .bigver { font-style: italic; font-weight: 900; font-stretch: 100%; line-height: 0.8; letter-spacing: -0.05em; margin: 0 0 1.6vh -0.04em;
+    font-size: clamp(4.4rem, 22vh, 12rem); color: var(--menu); text-shadow: 7px 7px 0 var(--ink); font-variant-numeric: tabular-nums; transform: rotate(-4deg); transform-origin: left bottom; }
+  .cap { font-family: "Inter", system-ui, sans-serif; color: #bcc4dc; font-size: clamp(0.85rem, 2vh, 1rem); }
+  .btn { display: inline-flex; flex-direction: column; gap: 3px; margin-top: 2.6vh; padding: 12px 46px 12px 22px; line-height: 1; text-decoration: none;
+    background: var(--paper); color: var(--ink); clip-path: polygon(0 0, 100% 0, 93% 100%, 0 100%); filter: drop-shadow(6px 6px 0 var(--ink));
+    font-style: italic; font-weight: 900; font-stretch: 75%; font-size: clamp(1.6rem, 4.4vh, 2.2rem); text-transform: uppercase; transition: color 0.15s; }
+  .btn:hover, .btn:focus-visible { color: var(--red); }
+  .btn small { font-family: "Inter", system-ui, sans-serif; font-style: normal; font-weight: 400; font-stretch: 100%; text-transform: none; font-size: 0.8rem; color: var(--grey); }
   .vers { display: flex; align-items: center; gap: 12px; margin-top: 2.4vh; }
-  .vers label { font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.95rem; }
+  .vers label { font-style: italic; font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: 1.2rem; }
   .vers .sel { position: relative; display: inline-block; }
-  .vers .sel::after { content: ""; position: absolute; right: 13px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); pointer-events: none; }
-  .vers select { appearance: none; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 0; padding: 8px 40px 8px 14px; min-width: 15rem; cursor: pointer; box-shadow: 4px 4px 0 var(--cyan); }
+  .vers .sel::after { content: ""; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--paper); border-width: 0 3px 3px 0; transform: rotate(45deg); pointer-events: none; }
+  .vers select { appearance: none; font: inherit; font-weight: 700; color: var(--paper); background: rgba(5,11,51,0.86); border: 2px solid rgba(255,255,255,0.85); border-radius: 0; padding: 8px 42px 8px 14px; min-width: 15rem; cursor: pointer; }
+  .vers select option { color: var(--ink); background: var(--paper); }
   .vers select:disabled { opacity: 0.6; cursor: default; }
-  .vers select:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
-  .betanote { margin: 10px 0 0; max-width: 46ch; font-size: 0.9rem; color: var(--grey); }
-  .betanote b { display: inline-block; margin-right: 8px; padding: 1px 8px; background: var(--ink); color: var(--cyan); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; vertical-align: 1px; }
-  .status { margin-top: 12px; color: var(--grey); font-size: 0.9rem; }
-  .ribbons { list-style: none; padding: 0; margin: 0; counter-reset: n; }
-  .ribbons li { counter-increment: n; position: relative; padding: 14px 24px 16px 80px; margin-bottom: 12px; background: var(--ink); color: var(--paper); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); }
-  .ribbons li:nth-child(2) { margin-left: 18px; }
-  .ribbons li:nth-child(3) { margin-left: 36px; }
-  .ribbons li::before { content: counter(n); position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-style: italic; font-weight: 900; font-stretch: 80%; font-size: 3.2rem; line-height: 1; color: var(--cyan); }
-  .ribbons b { display: block; font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 1.5rem; line-height: 1; text-transform: uppercase; margin-bottom: 4px; }
-  #pg-download .ribbons a { color: var(--cyan); }
-  #pg-download .ribbons code { background: rgba(255,255,255,0.14); color: var(--paper); border-color: rgba(255,255,255,0.3); }
-  .after { color: var(--grey); font-size: 0.95rem; margin-top: 6px; }
+  .note { margin-top: 1.4vh; max-width: 46ch; font-family: "Inter", system-ui, sans-serif; color: #bcc4dc; font-size: 0.9rem; line-height: 1.5; }
+  .note b { color: var(--paper); font-weight: 600; }
+  .dlcount { margin-top: 1.4vh; font-style: italic; font-weight: 800; font-stretch: 80%; font-size: 1.1rem; text-transform: uppercase; }
+  .dlcount b { font-weight: 900; color: var(--menu); }
+  .how { list-style: none; margin: 0; padding: 0; counter-reset: n; transform: rotate(-4deg); transform-origin: left center; }
+  .how li { counter-increment: n; position: relative; padding-left: 2.6em; margin: 0 0 2.6vh var(--x, 0); font-size: clamp(1rem, 2.4vh, 1.2rem); }
+  .how li:nth-child(2) { --x: 1.2em; } .how li:nth-child(3) { --x: 0.5em; }
+  .how li::before { content: counter(n); position: absolute; left: 0; top: -0.05em; font-style: italic; font-weight: 900; font-stretch: 80%; font-size: 2.6em; line-height: 1; color: var(--paper); text-shadow: 4px 4px 0 var(--ink); }
+  .how b { display: block; font-style: italic; font-weight: 900; font-stretch: 72%; font-size: clamp(1.8rem, 5.6vh, 3rem); line-height: 0.95; text-transform: uppercase; color: var(--menu); text-shadow: 0 2px 14px rgba(5,11,51,0.25); }
+  .how span { display: block; margin-top: 4px; max-width: 36ch; font-family: "Inter", system-ui, sans-serif; color: #dfe5f5; font-size: 0.95em; line-height: 1.5; text-shadow: 0 1px 8px rgba(5,11,51,0.45); }
+  .how a { color: var(--paper); }
+  .how code { font-size: 0.84em; }
 
-  /* ============ GUIDE ============ */
-  .guide { display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 3vw, 48px); align-items: center; }
-  .vtitle { writing-mode: vertical-rl; transform: rotate(180deg); font-size: clamp(5rem, 22vh, 11rem); text-shadow: -5px 5px 0 var(--ink); }
-  .video { min-width: 0; }
-  .vid { --ar: 16 / 9; width: min(100%, 118vh); max-height: 70vh; margin: 0 auto; box-shadow: 8px 8px 0 var(--ink); }
-  .vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
-  .vid-play { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 84px; height: 60px; margin: 0 auto 10px; background: var(--paper); color: var(--ink); transform: skewX(-8deg); box-shadow: 5px 5px 0 var(--ink); }
-  .vid-play svg { width: 30px; height: 30px; fill: currentColor; transform: skewX(8deg); }
-  .vid-play:not(:disabled) { cursor: pointer; }
-  .vid-play:not(:disabled):hover { background: var(--cyan); }
-  .vid-play:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
-  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; position: relative; }
-  .steps::before { content: ""; position: absolute; left: 0; right: 0; top: clamp(30px, 6vh, 50px); height: 4px; background: repeating-linear-gradient(90deg, var(--cyan) 0 16px, transparent 16px 28px); }
-  .steps li:nth-child(even) { margin-top: 5vh; }
-  .steps .n { position: relative; font-style: italic; font-weight: 900; font-stretch: 80%; font-size: clamp(3.4rem, 11vh, 6rem); line-height: 0.85; color: var(--paper); text-shadow: 4px 4px 0 var(--ink); }
-  .steps .ph { --ar: 16 / 11; margin: 1.6vh 0 12px; box-shadow: 8px 8px 0 var(--ink); }
-  .steps h2 { font-size: clamp(1.3rem, 3.4vh, 1.7rem); text-shadow: 2px 2px 0 var(--ink); }
-  .steps p { color: var(--haze); margin-top: 4px; }
-  .hint { color: var(--haze); font-size: 0.95rem; }
-
-  /* ============ PARTICLES (night, neon) ============ */
-  .px { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 4fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
-  .presets { list-style: none; padding: 0; margin: 0; }
-  .presets li { font-size: clamp(2.6rem, 9vh, 5.2rem); line-height: 0.95; }
-  .presets li:nth-child(1) { color: #fff1b0; text-shadow: 0 0 22px rgba(255,241,176,0.75); }
-  .presets li:nth-child(2) { color: #ffab7a; padding-left: 0.3em; text-shadow: 0 0 22px rgba(255,171,122,0.75); }
-  .presets li:nth-child(3) { color: #ff9fd8; padding-left: 0.6em; text-shadow: 0 0 22px rgba(255,159,216,0.75); }
-  .presets li:nth-child(4) { color: var(--cyan); padding-left: 0.9em; text-shadow: 0 0 22px rgba(72,230,255,0.75); }
-  .presets li:nth-child(5) { color: #d4c6ff; padding-left: 1.1em; text-shadow: 0 0 22px rgba(212,198,255,0.75); }
-  .px .ph { --ar: 4 / 5; max-height: 56vh; box-shadow: 0 0 0 2px rgba(212,198,255,0.5), 0 0 60px rgba(160,120,255,0.35); outline-color: rgba(212,198,255,0.6);
-    background: repeating-linear-gradient(-50deg, rgba(212,198,255,0.08) 0 2px, transparent 2px 14px), rgba(20,10,70,0.6); }
-  .knobs { margin: 0; }
-  .knobs div { padding: 1.4vh 0 1.4vh 16px; border-left: 3px solid rgba(212,198,255,0.35); }
-  .knobs div:hover { border-left-color: var(--cyan); background: linear-gradient(90deg, rgba(72,230,255,0.16), rgba(72,230,255,0)); }
-  .knobs dt { font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 1.5rem; line-height: 1; text-transform: uppercase; }
-  .knobs dd { margin: 3px 0 0; color: #cfc8f5; }
-  #pg-particles .ptitle { text-shadow: 0 0 30px rgba(255,79,154,0.6); }
-
-  /* ============ EXTRAS: two separate features, each on its own track ============ */
-  #pg-extras .ptitle { text-shadow: 0 0 30px rgba(255,79,154,0.6); }
-  .tracks { display: flex; flex-direction: column; gap: clamp(16px, 3.4vh, 34px); }
-  .track { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
-  .track + .track { padding-top: clamp(16px, 3.4vh, 34px); border-top: 2px dashed rgba(255,255,255,0.28); }
-  .track-head .tag { display: inline-block; margin-bottom: 8px; padding: 3px 10px 2px; font-style: italic; font-weight: 800; font-stretch: 85%; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); transform: skewX(-10deg); }
-  .track-head h2 { margin: 0; font-size: clamp(2.2rem, 6.6vh, 3.8rem); }
-  .track-head p { margin: 8px 0 0; color: #dcd4f5; font-size: 0.95rem; line-height: 1.45; max-width: 34ch; }
-  .t-react .tag { background: #ffd23f; }
-  .t-react h2 { color: #ff5c86; text-shadow: 0 0 24px rgba(255,40,90,0.65); }
-  .t-lyr .tag { background: var(--cyan); }
-  .t-lyr h2 { color: #ff9fd8; text-shadow: 0 0 24px rgba(255,122,184,0.65); }
-  .lanes { display: grid; gap: 6px; }
-  .lane { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); align-items: center; gap: 14px; }
-  .lane-name { font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 1.15rem; line-height: 1; text-transform: uppercase; text-align: right; }
-  .lane-name small { display: block; margin-top: 3px; font-family: "Inter", system-ui, sans-serif; font-style: normal; font-weight: 400; font-stretch: 100%; font-size: 0.72rem; text-transform: none; color: #b9b2dc; }
-  .rail { position: relative; height: clamp(54px, 9vh, 76px); }
-  .rail::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(255,255,255,0.22); }
-  .rail > * { position: absolute; left: var(--at); white-space: nowrap; font-style: italic; font-weight: 900; font-stretch: 80%; text-transform: uppercase; line-height: 1; }
-  .ev { bottom: calc(50% - 9px); display: flex; flex-direction: column; align-items: center; gap: 7px; transform: translateX(-50%); color: #ffd23f; font-size: clamp(0.85rem, 2.1vh, 1.1rem); }
-  .ev::after { content: ""; width: 14px; height: 14px; background: #ffd23f; transform: rotate(45deg); box-shadow: 0 0 14px rgba(255,210,63,0.7); }
-  .state { top: calc(50% + 10px); width: var(--w); height: 8px; background: var(--cyan); box-shadow: 0 0 12px rgba(72,230,255,0.6); }
-  .state span { position: absolute; left: 0; top: 13px; font-family: "Inter", system-ui, sans-serif; font-style: normal; font-weight: 400; font-stretch: 100%; text-transform: none; font-size: 0.72rem; color: #bdf6ff; }
-  .act { top: 50%; width: var(--w); height: clamp(28px, 4.6vh, 36px); transform: translateY(-50%) skewX(-12deg); display: flex; align-items: center; padding-left: 12px; box-sizing: border-box; font-size: clamp(0.85rem, 2.2vh, 1.15rem); color: var(--ink);
-    background: linear-gradient(90deg, var(--c) 0%, var(--c) 72%, transparent 100%); }
-  .act.in { background: linear-gradient(90deg, transparent 0%, var(--c) 18%, var(--c) 70%, transparent 100%); padding-left: 3.4em; }
-  .act > span { transform: skewX(12deg); }
-  .beats::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 7px); height: 16px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0 2px, transparent 2px 12.5%); pointer-events: none; }
-  .rail.beats { height: clamp(70px, 12vh, 104px); }
-  .w { top: 50%; transform: translateY(-50%); }
-  .w.cream { padding: 5px 12px 4px; background: #fff1b0; color: var(--ink); font-size: clamp(1.1rem, 3.2vh, 1.7rem); transform: translateY(-50%) rotate(-3deg); }
-  .w.thin { font-style: normal; font-weight: 300; font-stretch: 100%; letter-spacing: 0.08em; text-transform: lowercase; font-size: clamp(1.3rem, 3.8vh, 2.1rem); }
-  .w.big { font-stretch: 125%; font-size: clamp(2.2rem, 6.4vh, 3.4rem); text-shadow: 4px 4px 0 var(--red); }
-  .w.small { font-family: "Inter", system-ui, sans-serif; font-style: normal; font-weight: 400; font-stretch: 100%; text-transform: none; font-size: clamp(0.85rem, 2.2vh, 1.1rem); color: #ff9fd8; }
-  .w.cyan { padding: 3px 12px 2px; background: var(--cyan); color: var(--ink); font-size: clamp(1.2rem, 3.6vh, 1.9rem); transform: translateY(-50%) rotate(2deg); }
-  .lane-note { margin: 4px 0 0 calc(7.2em + 14px); font-size: 0.78rem; color: #b9b2dc; }
-
-  /* ============ MODELS (bright cyan, ink type) ============ */
-  #pg-models { color: var(--ink); }
-  #pg-models a { color: var(--ink); }
-  .formats { display: flex; align-items: flex-end; gap: clamp(12px, 2.4vw, 32px); flex-wrap: wrap; }
-  .formats span { font-style: italic; font-weight: 900; font-stretch: 100%; letter-spacing: -0.04em; font-size: clamp(4rem, 21vh, 11rem); line-height: 0.8; color: var(--ink); text-shadow: 7px 7px 0 var(--paper); }
-  .formats span:nth-child(2) { color: var(--paper); text-shadow: 7px 7px 0 var(--ink); }
-  .formats p { font-weight: 600; max-width: 18ch; margin-bottom: 0.6em; }
-  .conveyor { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.25fr); gap: 16px; align-items: stretch; }
-  .conveyor .card { padding: 18px 20px 20px; }
-  .conveyor h2 { font-size: 1.4rem; margin-bottom: 4px; }
-  .conveyor p { color: var(--grey); }
-  .arrow { align-self: center; width: 44px; height: 24px; background: var(--ink); clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%); }
-  .parts { list-style: none; padding: 0; margin: 6px 0 0; }
-  .parts li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
-  .parts li span:last-child { color: var(--grey); }
-  .parts .glow { color: #0097b8 !important; font-weight: 700; text-shadow: 0 0 10px rgba(72,230,255,0.9); }
-  .extras { display: flex; gap: 40px; flex-wrap: wrap; font-weight: 500; }
-  .extras b { font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 1.3rem; text-transform: uppercase; margin-right: 8px; }
-  #pg-models code { background: rgba(255,255,255,0.6); border-color: rgba(5,11,51,0.25); color: var(--ink); }
-
-  /* ============ UPDATES (quest log, may scroll) ============ */
-  #pg-updates .fit { height: auto; min-height: 100%; justify-content: flex-start; padding-bottom: 130px; }
-  .log { display: grid; grid-template-columns: 240px 1fr; gap: 30px; align-items: start; }
-  .log-list { list-style: none; padding: 0; margin: 0; position: sticky; top: var(--top); }
-  .log-list button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%;
-    padding: 8px 18px 8px 14px; margin-bottom: 6px; color: var(--menu); }
-  .log-list .bt { font-style: normal; font-weight: 700; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; vertical-align: middle; margin-left: 8px; padding: 2px 6px; background: var(--cyan); color: var(--ink); }
-  .log-list b { font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 2.2rem; line-height: 1; }
-  .log-list span { font-size: 0.8rem; font-weight: 600; font-stretch: 85%; letter-spacing: 0.04em; text-transform: uppercase; color: var(--haze); }
-  .log-list button:hover b { color: var(--paper); }
-  .log-list button[aria-selected="true"] { background: var(--paper); clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%); }
-  .log-list button[aria-selected="true"] b { color: var(--red); }
-  .log-list button[aria-selected="true"] span { color: var(--grey); }
-  .log-list button:focus-visible { outline: 3px solid var(--cyan); outline-offset: -3px; }
-  .log-detail { padding: 24px 30px 28px; }
-  .log-detail h2 { font-style: italic; font-weight: 900; font-stretch: 80%; font-size: 3rem; line-height: 0.9; color: var(--sea); }
-  .tags { display: flex; gap: 8px; margin: 10px 0 14px; flex-wrap: wrap; }
-  .tag-chip { font-weight: 700; font-stretch: 85%; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 10px; background: var(--ink); color: var(--paper); }
-  .tag-chip.latest { background: var(--red); }
-  .tag-chip.beta { background: var(--cyan); color: var(--ink); }
-  .beta-note { margin: 10px 0 0; color: var(--grey); font-size: 0.9rem; }
-  .md { overflow-wrap: anywhere; color: #29325f; }
+  /* ============ UPDATES ============ */
+  .log-list { list-style: none; margin: 0; padding: 4px 30px 4px 6px; max-height: calc(100vh - 74px - 150px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.4) transparent; }
+  .log-list li { margin: 0 0 2px var(--x, 0); }
+  .log-list li:nth-child(4n+2) { --x: 0.6em; } .log-list li:nth-child(4n+3) { --x: 0.2em; } .log-list li:nth-child(4n) { --x: 0.9em; }
+  .log-list button { all: unset; position: relative; z-index: 0; display: inline-flex; align-items: baseline; gap: 12px; padding: 0.04em 0.6em 0 0.2em; cursor: pointer; color: var(--menu); }
+  .log-list button b { font-style: italic; font-weight: 900; font-stretch: 75%; font-size: clamp(1.7rem, 5vh, 2.6rem); line-height: 1; }
+  .log-list button span { font-family: "Inter", system-ui, sans-serif; font-size: 0.8rem; color: #bcc4dc; }
+  .log-list button:hover:not(.sel) { color: var(--paper); }
+  .log-list button.sel span { color: var(--grey); }
+  .log-list button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .log-list .pick .r { display: none; }
+  .log-list button.sel b { color: var(--red); }
+  .tags { display: flex; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
+  .tag-chip { font-style: italic; font-weight: 800; font-stretch: 80%; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 10px; background: var(--paper); color: var(--ink); }
+  .tag-chip.latest { background: var(--red); color: var(--paper); }
+  .tag-chip.beta { background: var(--cyan); }
+  .md { overflow-wrap: anywhere; }
+  .md h4 { margin: 18px 0 4px; font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 1.3rem; text-transform: uppercase; color: var(--menu); }
+  .md h4:first-child { margin-top: 0; }
   .md ul { padding-left: 20px; margin: 6px 0; }
-  .md li { margin: 4px 0; }
+  .md li { margin: 3px 0; }
+  .md li::marker { color: var(--cyan); }
   .md p { margin: 6px 0; }
-  .log-detail .get { display: inline-block; margin-top: 12px; font-weight: 700; }
+  .get { display: inline-block; margin-top: 14px; font-family: "Inter", system-ui, sans-serif; font-weight: 600; color: var(--cyan); }
 
-  /* ============ QUESTIONS (dialogue) ============ */
-  .talk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 480px); grid-template-rows: auto 1fr; gap: 3vh clamp(20px, 4vw, 64px); align-items: end; height: 100%; }
-  .talk .ptitle { grid-column: 1; grid-row: 1; align-self: start; justify-self: start; }
-  .choices { grid-column: 2; grid-row: 1 / span 2; list-style: none; padding: 0; margin: 0; align-self: center; text-align: right; transform: rotate(-4deg); padding-right: 24px; }
-  .choices li { margin: 0 var(--x, 0) 0.9vh 0; }
-  .choices li:nth-child(1) { --x: 0.2em; } .choices li:nth-child(2) { --x: 1.1em; } .choices li:nth-child(3) { --x: 0.4em; }
-  .choices li:nth-child(4) { --x: 1.5em; } .choices li:nth-child(5) { --x: 0.1em; } .choices li:nth-child(6) { --x: 0.9em; }
-  .choices li:nth-child(odd) button { transform: rotate(-1.5deg); } .choices li:nth-child(3n) button { transform: rotate(1.5deg) scale(0.94); }
-  .choices li:nth-child(4) button { transform: rotate(-2.5deg) scale(1.05); }
-  .choices button { all: unset; position: relative; isolation: isolate; cursor: pointer; display: inline-block; padding: 0.04em 0.3em 0 0.2em; color: var(--menu);
-    font-style: italic; font-weight: 900; font-stretch: 72%; font-size: clamp(1.35rem, 4vh, 2.1rem); line-height: 1.05; text-transform: uppercase; }
-  .choices button:hover { color: var(--paper); }
-  .choices button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
-  .box-wrap { grid-column: 1; grid-row: 2; position: relative; padding-top: 16px; }
-  .who { position: absolute; left: 22px; top: 0; z-index: 1; background: var(--paper); color: var(--ink); padding: 3px 22px 3px 12px; clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
-    font-style: italic; font-weight: 900; font-stretch: 75%; font-size: 1.05rem; text-transform: uppercase; }
-  .box { position: relative; min-height: 22vh; background: rgba(5,11,51,0.88); border: 2px solid rgba(255,255,255,0.85); padding: 30px 34px 26px;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
-  .box p { font-size: clamp(1.15rem, 2.9vh, 1.45rem); line-height: 1.45; max-width: 40ch; }
-  .box p.show { animation: fadeup 0.25s ease-out both; }
-  @keyframes fadeup { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .box::after { content: ""; position: absolute; right: 34px; bottom: 22px; width: 14px; height: 10px; background: var(--cyan); clip-path: polygon(0 0, 100% 0, 50% 100%); animation: blink 1s steps(2) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .legal { margin-top: 12px; font-size: 0.72rem; color: var(--haze); max-width: 90ch; }
+  /* ============ QUESTIONS ============ */
+  .legal { margin-top: 12px; font-family: "Inter", system-ui, sans-serif; font-size: 0.72rem; line-height: 1.5; color: #bcc4dc; }
   .legal a { color: var(--paper); }
-  .legal p { margin: 0; }
   .legal details { margin-top: 4px; }
+  .legal details p { margin-top: 4px; max-height: 22vh; overflow-y: auto; }
   .legal summary { cursor: pointer; color: var(--paper); width: fit-content; list-style: none; }
   .legal summary::-webkit-details-marker { display: none; }
   .legal summary::before { content: "\25B8"; display: inline-block; margin-right: 6px; transition: transform 0.15s; }
   .legal details[open] summary::before { transform: rotate(90deg); }
-  .legal details p { margin-top: 4px; }
-
   [hidden] { display: none !important; }
 
-  /* ============ Without JavaScript ============ */
+  /* ============ Without JavaScript: every page, one after another ============ */
   html:not(.js) body { overflow: auto; }
   html:not(.js) .page { position: relative; display: block; min-height: 100vh; }
-  html:not(.js) .topbar, html:not(.js) .wipe, html:not(.js) .prompts { display: none; }
+  html:not(.js) .wipe, html:not(.js) .prompts { display: none; }
+  html:not(.js) .page { overflow: visible; }
+  html:not(.js) .inner { position: relative; overflow: visible; min-height: 100vh; padding: 60px var(--gutter) 60px calc(clamp(140px, 15vw, 270px) + 40px); }
+  html:not(.js) .area { position: static; }
+  html:not(.js) .box { max-height: none; }
+  html:not(.js) .panel + .panel { margin-top: 18px; }
 
   /* ============ Narrow screens scroll, everything stacks ============ */
   @media (max-width: 860px) and (min-height: 521px) {
-    :root { --top: 80px; --bottom: 40px; }
     .page { overflow-y: auto; overflow-x: hidden; }
-    .fit { height: auto; min-height: 100%; justify-content: flex-start; gap: 22px; }
-    .prompts { position: static; display: none; }
-    .feat, .save, .px, .guide, .talk, .log, .track { grid-template-columns: 1fr; }
-    .lane { grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; }
-    .lane-note { margin-left: calc(5.2em + 10px); }
-    .ev { font-size: 0.7rem; } .act { font-size: 0.75rem; }
-    .w.cream { font-size: 1rem; } .w.thin { font-size: 1.1rem; } .w.big { font-size: 1.8rem; } .w.cyan { font-size: 1.05rem; } .w.small { font-size: 0.8rem; }
-    .tiles, .steps { grid-template-columns: 1fr 1fr; }
-    .steps::before { display: none; }
-    .steps li:nth-child(even) { margin-top: 0; }
-    .vtitle { writing-mode: horizontal-tb; transform: none; font-size: 3.4rem; text-shadow: 4px 4px 0 var(--ink); }
-    .conveyor { grid-template-columns: 1fr; }
-    .arrow { transform: rotate(90deg); justify-self: center; }
-    .talk { height: auto; grid-template-rows: auto; }
-    .talk .ptitle, .choices, .box-wrap { grid-column: 1; grid-row: auto; }
-    .talk { grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
-    .home { overflow-x: clip; }
-    .choices { transform: none; text-align: left; padding-right: 0; }
-    .talk .ptitle { font-size: 13vw; }
-    .log-list { position: static; display: flex; gap: 6px; overflow-x: auto; }
-    .log-list button { width: auto; white-space: nowrap; }
-    .px .ph { max-height: none; --ar: 4 / 3; }
-    .bigver { font-size: 26vw; }
+    .prompts { display: none; }
+    .inner { position: relative; inset: auto; min-height: 100%; padding: 84px 16px 40px; overflow: visible; }
+    .inner .strip { display: none; }
+    .inner > h1.sr { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin: 0 0 24px;
+      font-style: italic; font-weight: 900; font-stretch: 72%; text-transform: uppercase; line-height: 0.86; font-size: 15vw; color: var(--paper); text-shadow: 5px 5px 0 var(--ink); }
+    .area, .area.wide { position: static; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .list, .how, .bigver { transform: none; }
+    .list button { font-size: clamp(1.9rem, 9vw, 3rem); }
+    .list.small button { font-size: clamp(1.3rem, 6vw, 2rem); }
+    .list button { white-space: normal; }
+    .box { max-height: none; }
+    .log-list { max-height: 36vh; }
+    .bigver { font-size: 24vw; }
 
-    .home { position: relative; inset: auto; min-height: 100%; display: flex; flex-direction: column; padding: 112px 16px 32px; }
-    .strip, .command { display: none; }
+    .home { position: relative; inset: auto; min-height: 100%; display: flex; flex-direction: column; padding: 112px 16px 32px; overflow-x: clip; }
+    .home .strip, .command { display: none; }
     body .music { top: 14px; grid-template-columns: auto 46px; grid-template-rows: 46px; }
     body .music .tile { width: 46px; height: 46px; border-width: 2px; }
     body .music .tile svg { width: 22px; height: 22px; }
@@ -564,46 +443,36 @@
     .hero-nav.prev { left: 0; } .hero-nav.next { left: auto; right: 0; }
     .tagline-m { display: block !important; order: 2; margin-top: 10px; font-weight: 600; }
     .menu { position: relative; left: auto; top: auto; transform: rotate(-7deg); order: 3; margin: 40px 0 36px 6px; align-self: flex-start; }
-    .menu a { font-size: clamp(2.6rem, 13vw, 3.6rem); }
+    .menu a { font-size: clamp(2.6rem, 13vw, 3.8rem); }
     .menu li { margin-left: calc(var(--x) * 0.6); }
     .hero { position: relative; left: auto; top: auto; bottom: auto; width: 100%; height: 70vh; order: 4; }
   }
-  /* Phones on their side are short: the home page keeps its layout, the other pages scroll instead of being cut off */
+  /* Phones on their side are short: everything gets smaller to fit */
   @media (max-height: 520px) {
-    :root { --top: 70px; --bottom: 56px; }
-    .page:not(#pg-home) { overflow-y: auto; overflow-x: hidden; }
-    .page:not(#pg-home) .fit { height: auto; min-height: 100%; justify-content: flex-start; gap: 18px; padding-bottom: 72px; }
-    .command .about { display: none; }
-    .track { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); }
-    .lane { grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; }
-    .lane-note { margin-left: calc(5.2em + 10px); }
-    .ev { font-size: 0.66rem; } .act { font-size: 0.72rem; padding-left: 8px; } .act.in { padding-left: 2.4em; }
-    .w.cream { font-size: 0.95rem; } .w.thin { font-size: 1.05rem; } .w.big { font-size: 1.7rem; } .w.cyan { font-size: 1rem; } .w.small { font-size: 0.78rem; }
+    .command .about, .prompts .about { display: none; }
+    .area { top: 40px; bottom: 64px; }
+    .box { max-height: calc(100vh - 40px - 64px - 16px); padding: 22px 24px 18px; }
+    .media { max-height: 26vh; margin-bottom: 12px; }
+    .log-list { max-height: calc(100vh - 104px); }
+    .bigver { font-size: 26vh; }
+    .how li { margin-bottom: 1.6vh; }
   }
-  @media (max-width: 560px) { .tiles, .steps { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) {
-    .wipe.run i, .page.on .slam, .box p.show, .box::after, .pick.sel::after, .pick.sel .r, .pick.sel::before,
+    .wipe.run i, .page.on .slam, .panel.on .box > *, .pick.sel::after, .pick.sel .r, .pick.sel::before,
     .intro-hint { animation: none; }
     .intro.panning { transition: none; }
     .intro-hint { opacity: 0.85; }
-    .menu a { transition: none; }
+    .menu a, .list button { transition: none; }
   }
 </style>
-<script>
-  document.documentElement.classList.add("js");
-  // The intro shows whenever the site is opened or reloaded on the home page
-  if (!location.hash || location.hash === "#") document.documentElement.classList.add("intro-on");
-</script>
+<script src="boot.js"></script>
 </head>
 <body data-page="home">
 <div class="sea" aria-hidden="true"></div>
 <div class="caustics still-water" aria-hidden="true"></div>
 <div class="caustics" id="water" aria-hidden="true"></div>
 
-<header class="topbar">
-  <a class="crumbs" href="#" aria-label="Back to the menu"><img src="icon.png" alt="">Rainium</a>
-</header>
-<div class="prompts" id="prompts"><div class="line"></div><nav aria-label="Page navigation" id="promptNav"></nav></div>
+<div class="prompts" id="prompts"><p class="about" id="pageAbout"></p><div class="line" aria-hidden="true"></div><nav aria-label="Page navigation" id="promptNav"></nav></div>
 
 <!-- Music: one SoundCloud player that lives outside the pages, so it keeps playing as you move around -->
 <div class="music chip" id="music" hidden>
@@ -631,14 +500,11 @@
 
     <nav class="menu" aria-label="Pages">
       <ol>
-        <li style="--x:1.25em;--y:0;--r:-2deg;--s:0.86"><a class="d pick" href="#features">Features</a></li>
-        <li style="--x:0.05em;--y:-0.02em;--r:1.5deg;--s:1.05"><a class="d pick" href="#download">Download</a></li>
-        <li style="--x:1em;--y:-0.06em;--r:-3.5deg;--s:0.9"><a class="d pick" href="#guide">Guide</a></li>
-        <li style="--x:0.3em;--y:-0.04em;--r:0.5deg;--s:1.08"><a class="d pick" href="#particles">Particles</a></li>
-        <li style="--x:1.6em;--y:-0.08em;--r:2.5deg;--s:0.84"><a class="d pick" href="#models">Models</a></li>
-        <li style="--x:0.75em;--y:-0.04em;--r:-2.5deg;--s:1.02"><a class="d pick" href="#extras">Extras</a></li>
-        <li style="--x:0.55em;--y:-0.03em;--r:-1.5deg;--s:1"><a class="d pick" href="#updates">Updates</a></li>
-        <li style="--x:-0.15em;--y:-0.05em;--r:1deg;--s:0.95"><a class="d pick" href="#questions">Questions</a></li>
+        <li style="--x:1.1em;--y:0;--r:-2deg;--s:0.9"><a class="d pick" href="#features">Features</a></li>
+        <li style="--x:0.15em;--y:0.5em;--r:-1deg;--s:0.94"><a class="d pick" href="#multiplayer">Multiplayer</a></li>
+        <li style="--x:0.8em;--y:0.9em;--r:-2deg;--s:1.06"><a class="d pick" href="#download">Download</a></li>
+        <li style="--x:1.5em;--y:0.5em;--r:1.5deg;--s:0.9"><a class="d pick" href="#updates">Updates</a></li>
+        <li style="--x:0.4em;--y:0.9em;--r:-0.5deg;--s:0.98"><a class="d pick" href="#questions">Questions</a></li>
       </ol>
     </nav>
 
@@ -651,207 +517,170 @@
 </section>
 
 <!-- ================= FEATURES ================= -->
-<section class="page" id="pg-features" data-page="features" aria-labelledby="t-features">
-  <div class="fit">
+<section class="page" id="pg-features" data-page="features" aria-labelledby="t-features"
+  data-about="Wear any OBJ, glTF or GLB model in Minecraft, styled in the game, with particles, reactions and lyrics.">
+  <div class="inner">
+    <a class="strip" href="#" aria-label="Back to the menu"><svg preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-90)"><text class="echo" x="3" y="-2">FEATURES</text><text>FEATURES</text></g></svg></a>
     <h1 class="sr" id="t-features" tabindex="-1">Features</h1>
-    <div class="feat">
-      <div>
-        <ul class="claims slam" aria-label="What Rainium does">
-          <li class="d">Any model</li><li class="d">Every material</li><li class="d">Particles</li><li class="d">Reactions</li><li class="d">Lyrics</li>
-        </ul>
-        <p class="lede">Every part is yours to tune in an in-game editor, with a live preview. Wear it on your body, head, arms or legs.</p>
+    <div class="area" data-picker>
+      <ul class="list slam" role="tablist" aria-label="Features">
+        <li><button class="pick" role="tab" type="button" data-for="f-models">Models</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="f-editor">Editor</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="f-particles">Particles</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="f-reactions">Reactions</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="f-lyrics">Lyrics</button></li>
+      </ul>
+      <div class="panels">
+        <div class="panel" id="f-models" role="tabpanel"><span class="who">Models</span><div class="box">
+          <img class="media" src="img/readme/characters.png" alt="Five players wearing a halo, wings, a robot pod, a spear and a doll" width="1520" height="420" loading="lazy">
+          <p>Rainium loads OBJ, glTF and GLB files, so a model exported from Blender works as it is. Put the file and its PNG textures in the rainium folder, then pick it in the editor.</p>
+          <p>Each object and material in the file becomes its own part with its own texture. Attach parts to your body, head, arms or legs. Parts on your arms and legs move with them.</p>
+        </div></div>
+        <div class="panel" id="f-editor" role="tabpanel"><span class="who">Editor</span><div class="box">
+          <img class="media" src="img/glow.png" alt="A pink halo glowing above a player at night" width="1400" height="888" loading="lazy">
+          <p>Press <kbd>K</kbd> in game to open the editor. Change the texture, colour, glow, size, position and angle, and your player updates as you go. It saves on its own, and Undo is always there.</p>
+          <p>Glowing parts stay bright in the dark. You can save a transparent picture of your look, or record it as PNG frames for a video.</p>
+        </div></div>
+        <div class="panel" id="f-particles" role="tabpanel"><span class="who">Particles</span><div class="box">
+          <video class="media" muted loop playsinline preload="none" data-src="img/particles" aria-label="Hearts trailing behind a flying player" width="720" height="900"></video>
+          <p>Start from sparkles, embers, hearts, a trail or an aura, or use any PNG as a particle.</p>
+          <p>You choose when particles appear (always, while moving, or more the faster you go), where they start, and how they move. They can follow you or stay behind as a trail.</p>
+        </div></div>
+        <div class="panel" id="f-reactions" role="tabpanel"><span class="who">Reactions</span><div class="box">
+          <div class="chain" role="img" aria-label="Example: when you are hurt and your health is low, the cosmetic flashes red and shakes."><span class="ev">Hurt</span><i></i><span class="st">Low health</span><i></i><span class="ac">Flash red</span><span class="ac">Shake</span></div>
+          <p>A cosmetic can react to what happens to you. It can flash when you're hurt, glow while you're in combat, spin while you sprint, or show up when your opponent uses a totem.</p>
+          <p>You connect events to actions in a node editor, or start from one of the examples. Every action fades in and out smoothly.</p>
+        </div></div>
+        <div class="panel" id="f-lyrics" role="tabpanel"><span class="who">Lyrics</span><div class="box">
+          <div class="words" role="img" aria-label="Example: a lyric line whose words appear one by one, on the beat."><span class="cream">Every</span><span class="thin">word</span><span class="big">lands</span><span class="small">on the</span><span class="cyan">beat</span></div>
+          <p>Rainium can show the lyrics of the song playing on your computer, in time with the music. On Windows it works with any player in the volume controls, like Spotify or a browser. On macOS it works with Spotify and Apple Music, and on Linux through playerctl.</p>
+          <p>The lyrics can float in the world, sit beside the player you're fighting, scatter around your crosshair, or show on screen like subtitles. They're only on your screen and are never shared.</p>
+        </div></div>
       </div>
-      <div class="tiles">
-        <div class="card tile-card"><figure class="ph" data-clips="halo,wings"><span>Two players, one with a halo and one with wings</span></figure>
-          <h2 class="h">On anyone</h2><p>You, friends, everyone, armor stands.</p></div>
-        <div class="card tile-card"><figure class="ph" data-img="img/textures.png"><span>One model, three textures</span><code>docs/img/textures.png</code></figure>
-          <h2 class="h">Any texture</h2><p>Any PNG, hue, tint and opacity.</p></div>
-        <div class="card tile-card"><figure class="ph" data-img="img/glow.png"><span>A pink halo glowing above a player at night</span><code>docs/img/glow.png</code></figure>
-          <h2 class="h">Real glow</h2><p>Glowing parts ignore world light.</p></div>
-        <div class="card tile-card"><figure class="ph" data-clips="pod"><span>A player with a floating robot pod</span></figure>
-          <h2 class="h">Pictures and clips</h2><p>Transparent PNGs and smooth recordings.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MULTIPLAYER ================= -->
+<section class="page" id="pg-multiplayer" data-page="multiplayer" aria-labelledby="t-multiplayer"
+  data-about="Since 1.2.0, players with Rainium see each other's cosmetics on any server.">
+  <div class="inner">
+    <a class="strip" href="#" aria-label="Back to the menu"><svg preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-90)"><text class="echo" x="3" y="-2">MULTIPLAYER</text><text>MULTIPLAYER</text></g></svg></a>
+    <h1 class="sr" id="t-multiplayer" tabindex="-1">Multiplayer</h1>
+    <div class="area" data-picker>
+      <ul class="list slam" role="tablist" aria-label="Multiplayer">
+        <li><button class="pick" role="tab" type="button" data-for="m-any">Any server</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="m-shared">What's shared</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="m-safe">Privacy</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="m-server">Server owners</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="m-check">Check it</button></li>
+      </ul>
+      <div class="panels">
+        <div class="panel" id="m-any" role="tabpanel"><span class="who">Any server</span><div class="box">
+          <p>Players who have Rainium see each other's cosmetics on any server, including servers that don't run Rainium. Players without it see nothing different.</p>
+          <p>A few seconds after you join, Rainium connects to the Rainium relay and swaps looks with the other Rainium players there. It's on by default. You can turn it off in <b>Settings &gt; Multiplayer</b>.</p>
+        </div></div>
+        <div class="panel" id="m-shared" role="tabpanel"><span class="who">What's shared</span><div class="box">
+          <p>Only the layers you show on yourself are shared. Layers you've set to appear on other players stay on your screen, and lyrics are never shared.</p>
+          <p>Your look is sent once, two seconds after you close the editor. Each file is only sent once, so a look you've worn before costs nothing to send again.</p>
+        </div></div>
+        <div class="panel" id="m-safe" role="tabpanel"><span class="who">Privacy</span><div class="box">
+          <p>Players never connect to each other, only to the relay, so other players can't see your IP address.</p>
+          <p>The relay checks your account with Mojang the same way a server does, so nobody can pretend to be you. Your login token never leaves your game. Offline accounts can't use the relay, and nothing is sent in singleplayer.</p>
+        </div></div>
+        <div class="panel" id="m-server" role="tabpanel"><span class="who">Server owners</span><div class="box">
+          <p>You can install Rainium on your server too. Use the normal jar on Fabric servers, or the plugin on Paper and Spigot. Both are on the Download page.</p>
+          <p>Then the server shares cosmetics itself instead of the relay. It can give out its own cosmetics, turn cosmetics off in some worlds, and has an admin panel in the editor and LuckPerms permissions.</p>
+        </div></div>
+        <div class="panel" id="m-check" role="tabpanel"><span class="who">Check it</span><div class="box">
+          <p>Turn on <b>See myself as others see me</b> in <b>Settings &gt; Multiplayer</b>, then press <kbd>F5</kbd>.</p>
+          <p>You'll see yourself drawn from the copy of your look that came back from the server or relay, exactly as other players get it. It's a way to check sharing works without asking a friend.</p>
+        </div></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ================= DOWNLOAD ================= -->
-<section class="page" id="pg-download" data-page="download" aria-labelledby="t-download">
-  <div class="fit">
-    <div class="save">
-      <div>
-        <h1 class="ptitle d pick sel slam" id="t-download" tabindex="-1">Download</h1>
-        <p class="bigver" id="bigVer" aria-hidden="true">&hellip;</p>
-        <p class="cap" id="bigCap">Latest release for Minecraft 26.3</p>
-        <p class="betanote" id="betaNote" hidden><b>Beta</b> Rainium is in beta. Settings and features can change between 0.x versions.</p>
-        <a class="btn" id="mainDl" href="https://github.com/raincandyfx/rainium/releases/latest"><span id="mainDlLabel">Get Rainium</span><small id="mainDlSub">Free and open source</small></a>
+<section class="page" id="pg-download" data-page="download" aria-labelledby="t-download"
+  data-about="Free and open source, for Fabric on Minecraft 26.3, 26.2 and 1.21.11.">
+  <div class="inner">
+    <a class="strip" href="#" aria-label="Back to the menu"><svg preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-90)"><text class="echo" x="3" y="-2">DOWNLOAD</text><text>DOWNLOAD</text></g></svg></a>
+    <h1 class="sr" id="t-download" tabindex="-1">Download</h1>
+    <div class="area wide">
+      <div class="dl">
+        <p class="bigver slam" id="bigVer" aria-hidden="true">&hellip;</p>
+        <p class="cap" id="bigCap">Loading the latest release&hellip;</p>
+        <a class="btn" id="mainDl" href="https://github.com/raincandyfx/rainium/releases/latest"><span id="mainDlLabel">Get Rainium</span><small id="mainDlSub">From GitHub</small></a>
         <div class="vers"><label for="verSel">For</label><span class="sel"><select id="verSel" disabled><option>Latest</option></select></span></div>
-        <p class="srvnote" id="srvNote" hidden>The plugin is for Paper and Spigot. Fabric servers use the normal jar, with Fabric API.</p>
+        <p class="note" id="srvNote" hidden>This is the plugin for <b>Paper and Spigot</b> servers. Fabric servers use the normal jar with Fabric API.</p>
+        <p class="note" id="betaNote" hidden><b>Beta.</b> Settings and features can change between 0.x versions.</p>
         <p class="dlcount" id="dlCount" hidden></p>
-        <p class="status" id="status" aria-live="polite"></p>
+        <p class="note" id="status" aria-live="polite"></p>
       </div>
-      <div>
-        <ol class="ribbons">
-          <li><b>Install Fabric</b><a href="https://fabricmc.net/use/">Fabric Loader</a> and <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for 26.3, 26.2 or 1.21.11.</li>
-          <li><b>Add Rainium</b>Drop the <code>.jar</code> into <code>.minecraft/mods</code>.</li>
-          <li><b>Press K</b>The editor opens, with a short tour the first time.</li>
-        </ol>
-        <p class="after">After that, updates install themselves.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= GUIDE ================= -->
-<section class="page" id="pg-guide" data-page="guide" aria-labelledby="t-guide">
-  <div class="fit">
-    <div class="guide">
-      <h1 class="vtitle d slam" id="t-guide" tabindex="-1">Guide</h1>
-      <div class="video">
-        <div class="ph vid" id="guideVid">
-          <button type="button" class="vid-play" id="guidePlay" aria-label="Guide video coming soon" disabled>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg>
-          </button>
-          <span id="guideCap">Guide video coming soon</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= PARTICLES ================= -->
-<section class="page" id="pg-particles" data-page="particles" aria-labelledby="t-particles">
-  <div class="fit">
-    <h1 class="ptitle d pick sel slam" id="t-particles" tabindex="-1">Particles</h1>
-    <div class="px">
-      <ul class="presets" aria-label="Presets"><li class="d">Sparkles</li><li class="d">Embers</li><li class="d">Hearts</li><li class="d">Trail</li><li class="d">Aura</li></ul>
-      <figure class="ph" data-video="img/particles"><span>Hearts trailing a flying player</span></figure>
-      <dl class="knobs">
-        <div><dt>Picture</dt><dd>Minecraft's particles or your own PNG</dd></div>
-        <div><dt>When</dt><dd>Always, moving, standing still, or by speed</dd></div>
-        <div><dt>Where</dt><dd>Point, ball, box or ring</dd></div>
-        <div><dt>Motion</dt><dd>Speed, gravity, drag, spin, fade, start angle</dd></div>
-        <div><dt>Trail</dt><dd>Follow you, or stay behind</dd></div>
-      </dl>
-    </div>
-  </div>
-</section>
-
-<!-- ================= MODELS ================= -->
-<section class="page" id="pg-models" data-page="models" aria-labelledby="t-models">
-  <div class="fit">
-    <h1 class="sr" id="t-models" tabindex="-1">Models</h1>
-    <div class="formats slam" aria-label="Formats Rainium imports"><span>OBJ</span><span>glTF</span><span>GLB</span><p>Blender's default export works as it is.</p></div>
-    <div class="conveyor" aria-label="How a model becomes parts">
-      <div class="card"><h2 class="h">Your file</h2><p>A model, a folder or a zip in the rainium folder.</p></div>
-      <div class="arrow" aria-hidden="true"></div>
-      <div class="card"><h2 class="h">Split into parts</h2><p>One part per object and material, each matched to its texture.</p></div>
-      <div class="arrow" aria-hidden="true"></div>
-      <div class="card"><h2 class="h">Style each part</h2>
-        <ul class="parts" aria-label="Example: a pair of wings">
-          <li><span>Feathers</span><span>texture</span></li><li><span>Trim</span><span class="glow">glow</span></li><li><span>Veil</span><span>see-through</span></li>
-        </ul></div>
-    </div>
-    <p class="extras"><span><b>Start</b>from the Gold halo, Glow halo or Nocturne.</span><span><b>Convert</b>without the game using <a href="https://github.com/raincandyfx/rainium/tree/main/tools">the converters</a>.</span><span><b>Share</b>a look, or one layer, as a zip.</span></p>
-  </div>
-</section>
-
-<!-- ================= EXTRAS ================= -->
-<section class="page" id="pg-extras" data-page="extras" aria-labelledby="t-extras">
-  <div class="fit">
-    <h1 class="ptitle d pick sel slam" id="t-extras" tabindex="-1">Extras</h1>
-    <div class="tracks">
-
-      <article class="track t-react" aria-labelledby="h-react">
-        <div class="track-head">
-          <span class="tag">In a fight</span>
-          <h2 class="d" id="h-react">Reactions</h2>
-          <p>Your cosmetic reacts to what happens to you. Wire events and states into actions in a node editor, or start from 21 examples.</p>
-        </div>
-        <div>
-          <div class="lanes" role="img" aria-label="Example: you hit, land a crit, your opponent pops a totem and you get a kill, and the cosmetic shakes, flashes red, glows and spins.">
-            <div class="lane" aria-hidden="true"><span class="lane-name">You<small>events, states</small></span>
-              <div class="rail">
-                <span class="state" style="--at:4%;--w:74%"><span>in combat</span></span>
-                <span class="ev" style="--at:9%">Hit</span>
-                <span class="ev" style="--at:24%">Crit</span>
-                <span class="ev" style="--at:47%">Opponent pops a totem</span>
-                <span class="ev" style="--at:76%">Kill</span>
-              </div>
-            </div>
-            <div class="lane" aria-hidden="true"><span class="lane-name">Cosmetic<small>actions</small></span>
-              <div class="rail">
-                <span class="act" style="--at:6%;--w:15%;--c:#ff4f9a"><span>Shake</span></span>
-                <span class="act" style="--at:22%;--w:18%;--c:#ff8fae"><span>Flash red</span></span>
-                <span class="act in" style="--at:43%;--w:28%;--c:#fff1b0"><span>Glow</span></span>
-                <span class="act" style="--at:75%;--w:22%;--c:#b48cff"><span>Spin</span></span>
-              </div>
-            </div>
-          </div>
-          <p class="lane-note">Every action fades in, holds and fades out, each with its own curve.</p>
-        </div>
-      </article>
-
-      <article class="track t-lyr" aria-labelledby="h-lyr">
-        <div class="track-head">
-          <span class="tag">With your music</span>
-          <h2 class="d" id="h-lyr">Lyrics</h2>
-          <p>A separate feature: the song playing on your computer, as a lyric video in the world. 183 layouts, 27 styles. Only you see it.</p>
-        </div>
-        <div>
-          <div class="lanes" role="img" aria-label="Example: a lyric line whose words land one by one, on the beat.">
-            <div class="lane" aria-hidden="true"><span class="lane-name">Song<small>on the beat</small></span>
-              <div class="rail beats">
-                <span class="w cream" style="--at:1%">Every</span>
-                <span class="w thin" style="--at:19%">word</span>
-                <span class="w big" style="--at:36%">lands</span>
-                <span class="w small" style="--at:69%">on the</span>
-                <span class="w cyan" style="--at:81%">beat</span>
-              </div>
-            </div>
-          </div>
-          <p class="lane-note">Fixed in place, beside your opponent, or turning to face you. Never covers who you're fighting.</p>
-        </div>
-      </article>
-
+      <ol class="how">
+        <li><b>Install Fabric</b><span>Install <a href="https://fabricmc.net/use/">Fabric Loader</a> and <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for your Minecraft version.</span></li>
+        <li><b>Add Rainium</b><span>Put the jar in your <code>.minecraft/mods</code> folder.</span></li>
+        <li><b>Press K</b><span>The editor opens, and a short tour shows you around the first time. Rainium updates itself when you close the game.</span></li>
+      </ol>
     </div>
   </div>
 </section>
 
 <!-- ================= UPDATES ================= -->
-<section class="page scroll" id="pg-updates" data-page="updates" aria-labelledby="t-updates">
-  <div class="fit">
-    <h1 class="ptitle d pick sel slam" id="t-updates" tabindex="-1">Updates</h1>
-    <div class="log">
-      <ol class="log-list" id="logList" role="tablist" aria-label="Releases"></ol>
-      <article class="log-detail card" id="logDetail" role="tabpanel" aria-live="polite"><p class="muted" id="relStatus" style="color:var(--grey)">Loading releases…</p></article>
+<section class="page" id="pg-updates" data-page="updates" aria-labelledby="t-updates"
+  data-about="Main releases, newest first. Rainium installs them itself when you close the game.">
+  <div class="inner">
+    <a class="strip" href="#" aria-label="Back to the menu"><svg preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-90)"><text class="echo" x="3" y="-2">UPDATES</text><text>UPDATES</text></g></svg></a>
+    <h1 class="sr" id="t-updates" tabindex="-1">Updates</h1>
+    <div class="area">
+      <ol class="log-list slam" id="logList" role="tablist" aria-label="Releases"></ol>
+      <div class="panels"><div class="panel on" id="logPanel" role="tabpanel"><span class="who" id="logWho">Releases</span><div class="box" id="logDetail" aria-live="polite"><p id="relStatus">Loading releases&hellip;</p></div></div></div>
     </div>
   </div>
 </section>
 
 <!-- ================= QUESTIONS ================= -->
-<section class="page" id="pg-questions" data-page="questions" aria-labelledby="t-questions">
-  <div class="fit">
-    <div class="talk">
-      <h1 class="ptitle d pick sel slam" id="t-questions" tabindex="-1">Questions</h1>
-      <ul class="choices" id="choices" aria-label="Ask a question">
-        <li><button class="pick" type="button" aria-pressed="true" data-a="No. Only you see your cosmetics. To share a look, send a friend an exported zip.">Can others see it?</button></li>
-        <li><button class="pick" type="button" aria-pressed="false" data-a="Yes, any server. Nothing needs installing there.">Does it work on servers?</button></li>
-        <li><button class="pick" type="button" aria-pressed="false" data-a="On your screen: you, everyone, named players or armor stands. Set it per layer.">Who can wear it?</button></li>
-        <li><button class="pick" type="button" aria-pressed="false" data-a="Minecraft 26.3, 26.2 and 1.21.11, with Fabric. Each release has a jar for each, and updates pick the right one.">Which versions?</button></li>
-        <li><button class="pick" type="button" aria-pressed="false" data-a="Yes. Each material becomes its own part. Keep the PNG textures next to the model.">Do materials carry over?</button></li>
-        <li><button class="pick" type="button" aria-pressed="false" data-a="No. It only goes online for the update check and, if you switch on Find lyrics online, to look up the song's lyrics (just its title, artist, album and length). Both can be off.">Does it collect data?</button></li>
-        <li><button class="pick" type="button" aria-pressed="false" data-a="In .minecraft/config/rainium. The editor's Open rainium folder button takes you there.">Where are my files?</button></li>
-        <li><button class="pick" type="button" aria-pressed="false" data-a="Yes. Picture and ● Rec in the editor's preview save transparent PNGs that any video editor can use.">Can I record it?</button></li>
+<section class="page" id="pg-questions" data-page="questions" aria-labelledby="t-questions"
+  data-about="Short answers. The README on GitHub has the details.">
+  <div class="inner">
+    <a class="strip" href="#" aria-label="Back to the menu"><svg preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-90)"><text class="echo" x="3" y="-2">QUESTIONS</text><text>QUESTIONS</text></g></svg></a>
+    <h1 class="sr" id="t-questions" tabindex="-1">Questions</h1>
+    <div class="area" data-picker>
+      <ul class="list small slam" role="tablist" aria-label="Questions">
+        <li><button class="pick" role="tab" type="button" data-for="q-see">Can others see it?</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="q-server">Does the server need it?</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="q-friends">Can friends wear mine?</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="q-versions">Which versions?</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="q-materials">Do materials carry over?</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="q-data">What goes online?</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="q-files">Where are my files?</button></li>
+        <li><button class="pick" role="tab" type="button" data-for="q-record">Can I record it?</button></li>
       </ul>
-      <div class="box-wrap">
-        <span class="who">Rainium</span>
-        <div class="box" aria-live="polite"><p id="answer" class="show">No. Only you see your cosmetics. To share a look, send a friend an exported zip.</p></div>
+      <div class="panels">
+        <div class="panel" id="q-see" role="tabpanel"><span class="who">Rainium</span><div class="box">
+          <p>Yes, if they have Rainium too. Your look is shared on any server, through the server if it runs Rainium and through the Rainium relay if it doesn't. Players without Rainium see your normal skin.</p></div></div>
+        <div class="panel" id="q-server" role="tabpanel"><span class="who">Rainium</span><div class="box">
+          <p>No. Rainium works on any server without being installed there. Installing it on the server adds server cosmetics, an admin panel and permissions.</p></div></div>
+        <div class="panel" id="q-friends" role="tabpanel"><span class="who">Rainium</span><div class="box">
+          <p>On your screen, yes. Each layer can show on you, on everyone, on players you name, or on armor stands. Other players only see the layers you show on yourself.</p>
+          <p>To give a friend your look, export it as a zip from the editor and send it to them.</p></div></div>
+        <div class="panel" id="q-versions" role="tabpanel"><span class="who">Rainium</span><div class="box">
+          <p>Minecraft 26.3, 26.2 and 1.21.11, with Fabric. Every release has a jar for each, and the updater picks the right one for your game.</p></div></div>
+        <div class="panel" id="q-materials" role="tabpanel"><span class="who">Rainium</span><div class="box">
+          <p>Yes. Each material becomes its own part. Keep the PNG textures next to the model file. Textures inside a GLB file are found automatically.</p></div></div>
+        <div class="panel" id="q-data" role="tabpanel"><span class="who">Rainium</span><div class="box">
+          <p>The update check asks GitHub for new releases. With sharing on, the layers you show on yourself, your account name and a scrambled form of the server's address go to the relay. With <b>Find lyrics online</b> on, the song's title, artist, album and length go to lrclib.net.</p>
+          <p>Each of these can be turned off in the settings. Rainium doesn't collect anything else.</p></div></div>
+        <div class="panel" id="q-files" role="tabpanel"><span class="who">Rainium</span><div class="box">
+          <p>In <code>.minecraft/config/rainium</code>. The <b>Open rainium folder</b> button in the editor takes you there.</p></div></div>
+        <div class="panel" id="q-record" role="tabpanel"><span class="who">Rainium</span><div class="box">
+          <p>Yes. The <b>Picture</b> and <b>Rec</b> buttons in the editor's preview save PNGs with a transparent background, ready for any video editor.</p></div></div>
         <div class="legal">
-          <p>MIT License. <a href="https://github.com/raincandyfx/rainium">Source</a> and <a href="https://github.com/raincandyfx/rainium/issues">issues</a>. Water by <a href="https://github.com/paper-design/shaders">Paper Shaders</a>. Music: &ldquo;Color Your Night&rdquo; by Lotus Juice, played from <a href="https://soundcloud.com/asfsdfgj/color-your-night">SoundCloud</a>. All rights belong to the artist and the uploader.</p>
+          <p>MIT License. <a href="https://github.com/raincandyfx/rainium">Source</a> and <a href="https://github.com/raincandyfx/rainium/issues">issues</a> on GitHub. Water by <a href="https://github.com/paper-design/shaders">Paper Shaders</a>. Music: &ldquo;Color Your Night&rdquo; by Lotus Juice, played from <a href="https://soundcloud.com/asfsdfgj/color-your-night">SoundCloud</a>. All rights belong to the artist and the uploader.</p>
           <details>
             <summary>Credits and disclaimer</summary>
-            <p>Some of the sample models that come with the mod, and the models the characters on the home page wear, are based on other works: the Gold halo, Nocturne and red wings on <i>Genshin Impact</i> (&copy; Cognosphere PTE. LTD., HoYoverse), the pod on <i>NieR:Automata</i> (Square Enix), the spear is &ldquo;<a href="https://skfb.ly/6Rxyq">Lance of Longinus</a>&rdquo; by Mr. The Rich (<a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), a model of the weapon whose original design is from <i>Neon Genesis Evangelion</i> (&copy; khara), and the doll is a MySekai item from <i>HATSUNE MIKU: COLORFUL STAGE!</i> (&copy; SEGA, &copy; Colorful Palette Inc., &copy; Crypton Future Media, Inc.). The lyric video look is a re-creation of <a href="https://github.com/852wa/JIZURA">JIZURA</a> (MIT License, &copy; 2026 hakoniwa). Their animations are emotes by Milyan-SPEmotes, played with <a href="https://modrinth.com/mod/emotecraft">Emotecraft</a>. One is based on the dance from the <i>Colorful Stage!</i> version of &ldquo;Heat Abnormal&rdquo; (song by Iyowa). Rainium is not affiliated with any of them; all rights belong to their owners. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+            <p>Some of the sample models that come with the mod, and the models the characters on the home page wear, are based on other works: the Gold halo, Nocturne and red wings on <i>Genshin Impact</i> (&copy; Cognosphere PTE. LTD., HoYoverse), the pod on <i>NieR:Automata</i> (Square Enix), the spear is &ldquo;<a href="https://skfb.ly/6Rxyq">Lance of Longinus</a>&rdquo; by Mr. The Rich (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), a model of the weapon whose original design is from <i>Neon Genesis Evangelion</i> (&copy; khara), and the doll is a MySekai item from <i>HATSUNE MIKU: COLORFUL STAGE!</i> (&copy; SEGA, &copy; Colorful Palette Inc., &copy; Crypton Future Media, Inc.). The lyric video look is a re-creation of <a href="https://github.com/852wa/JIZURA">JIZURA</a> (MIT License, &copy; 2026 hakoniwa). Their animations are emotes by Milyan-SPEmotes, played with <a href="https://modrinth.com/mod/emotecraft">Emotecraft</a>. One is based on the dance from the <i>Colorful Stage!</i> version of &ldquo;Heat Abnormal&rdquo; (song by Iyowa). Rainium is not affiliated with any of them; all rights belong to their owners. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
           </details>
         </div>
       </div>
@@ -868,710 +697,6 @@
 
 <div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<script>
-const $ = (id) => document.getElementById(id);
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-};
-
-/* ---------- Pages, the wipe, and the prompt bar ---------- */
-const PAGES = ["home", "features", "download", "guide", "particles", "models", "extras", "updates", "questions"];
-const INNER = PAGES.slice(1);
-const NAMES = { features: "Features", download: "Download", guide: "Guide", particles: "Particles", models: "Models", extras: "Extras", updates: "Updates", questions: "Questions" };
-const MOVED = { reactions: "extras", lyrics: "extras" };
-const keyOf = () => { const h = location.hash.slice(1), k = MOVED[h] || h; return PAGES.includes(k) ? k : "home"; };
-const menuLinks = [...document.querySelectorAll(".menu a")];
-const choices = [...document.querySelectorAll("#choices button")];
-let current = null, timer = null, lastFrom = null;
-
-function neighbours(key) {
-  const i = INNER.indexOf(key);
-  return { prev: INNER[i - 1] || null, next: INNER[i + 1] || null };
-}
-function swap(key) {
-  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.dataset.page === key));
-  document.body.dataset.page = key;
-  $("pg-" + key).scrollTop = 0;
-  current = key;
-  // Anything sized while its page was hidden (the RAINIUM band, the character) measured zero; re-fit now it shows
-  requestAnimationFrame(() => dispatchEvent(new Event("resize")));
-  if (key === "home") {
-    const a = lastFrom && menuLinks.find((l) => l.hash === "#" + lastFrom);
-    if (a) { select(a); a.focus({ preventScroll: true }); }
-    return;
-  }
-  const { prev, next } = neighbours(key);
-  $("promptNav").innerHTML =
-    (prev ? `<a href="#${prev}"><span class="key">←</span>${NAMES[prev]}</a>` : "") +
-    (next ? `<a href="#${next}"><span class="key">→</span>${NAMES[next]}</a>` : "") +
-    `<a href="#"><span class="key">Esc</span>Menu</a>`;
-  const h = $("pg-" + key).querySelector("h1[tabindex]");
-  if (h) h.focus({ preventScroll: true });
-}
-function go() {
-  const key = keyOf();
-  if (key === current) return;
-  if (current && current !== "home") lastFrom = current;
-  if (!current || still) { swap(key); return; }
-  const w = $("wipe");
-  clearTimeout(timer);
-  w.classList.remove("run"); void w.offsetWidth; w.classList.add("run");
-  timer = setTimeout(() => { swap(key); timer = setTimeout(() => w.classList.remove("run"), 420); }, 400);
-}
-
-/* The menu keeps one item selected, like a game cursor */
-// Each highlightable item carries a red copy of its words, shown only inside the white wedge
-document.querySelectorAll(".pick").forEach((el) => {
-  const r = document.createElement("span");
-  r.className = "r"; r.setAttribute("aria-hidden", "true"); r.textContent = el.textContent;
-  el.append(r);
-});
-// The red wedge beats every second or so: a quick swell out from behind the white one, drifting a random way
-const BEAT = 280;
-(function beatLoop() {
-  setTimeout(beatLoop, BEAT + 450 + Math.random() * 650);
-  if (still || !Element.prototype.animate) return;
-  document.querySelectorAll(".page.on .pick.sel").forEach((el) => {
-    const a = Math.random() * Math.PI * 2, d = 6 + Math.random() * 8;
-    const dx = Math.cos(a) * d, dy = Math.sin(a) * d * 0.6;
-    try {
-      el.animate([
-        { transform: "none" },
-        { transform: `translate(${dx}px, ${dy}px) scale(1.12)`, offset: 0.3 },
-        { transform: `translate(${dx * 0.6}px, ${dy * 0.6}px) scale(1.035)`, offset: 0.65 },
-        { transform: "none" },
-      ], { duration: BEAT, easing: "ease-out", pseudoElement: "::before" });
-    } catch (e) {}
-  });
-})();
-function select(a) {
-  menuLinks.forEach((l) => l.classList.toggle("sel", l === a));
-}
-menuLinks.forEach((a) => {
-  a.addEventListener("mouseenter", () => select(a));
-  a.addEventListener("focus", () => select(a));
-});
-select(menuLinks[0]);
-
-document.addEventListener("keydown", (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
-  const tag = (e.target.tagName || "").toLowerCase();
-  if (current !== "home") {
-    if (e.key === "Escape") { e.preventDefault(); location.hash = ""; return; }
-    if (current === "questions" && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-      e.preventDefault();
-      const i = choices.findIndex((c) => c.classList.contains("sel"));
-      const n = choices[(i + (e.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length];
-      n.click(); n.focus();
-      return;
-    }
-    if (e.target.closest && e.target.closest("#logList")) return;
-    const { prev, next } = neighbours(current);
-    if (e.key === "ArrowLeft" && prev) { e.preventDefault(); location.hash = prev; }
-    if (e.key === "ArrowRight" && next) { e.preventDefault(); location.hash = next; }
-    return;
-  }
-  const i = menuLinks.findIndex((l) => l.classList.contains("sel"));
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    menuLinks[e.key === "ArrowDown" ? (i + 1) % menuLinks.length : (i - 1 + menuLinks.length) % menuLinks.length].focus();
-  } else if (e.key === "Enter" && tag === "body") {
-    menuLinks[i].click();
-  }
-});
-addEventListener("hashchange", go);
-go();
-
-/* ---------- Questions: pick a line, read the answer ---------- */
-choices.forEach((b, i) => {
-  b.addEventListener("click", () => {
-    if (b.classList.contains("sel")) return;
-    choices.forEach((x) => { x.setAttribute("aria-pressed", x === b); x.classList.toggle("sel", x === b); });
-    const p = $("answer");
-    p.classList.remove("show"); void p.offsetWidth; p.textContent = b.dataset.a; p.classList.add("show");
-  });
-  if (i === 0) b.classList.add("sel");
-});
-
-/* ---------- Animated caustics: Paper Shaders' Water shader (Apache 2.0) ---------- */
-(async function () {
-  try {
-    const m = await import("https://cdn.jsdelivr.net/npm/@paper-design/shaders@0.0.82/+esm");
-    const img = new Image();
-    img.src = m.emptyPixel;
-    await img.decode();
-    new m.ShaderMount($("water"), m.waterFragmentShader, {
-      u_image: img,
-      u_colorBack: m.getShaderColorFromString("rgba(0,0,0,0)"),
-      u_colorHighlight: m.getShaderColorFromString("#ffffff"),
-      u_highlights: 0.55, u_layering: 0.5, u_waves: 0.3, u_edges: 1, u_caustic: 0, u_size: 0.42,
-      u_fit: m.ShaderFitOptions.cover, u_rotation: 0, u_scale: 1, u_offsetX: 0, u_offsetY: 0,
-      u_originX: 0.5, u_originY: 0.5, u_worldWidth: 0, u_worldHeight: 0,
-    }, { premultipliedAlpha: true, alpha: true }, still ? 0 : 0.35, 12, 1, 1920 * 1080);
-    document.body.classList.add("live-water");
-  } catch (e) { /* the still texture stays */ }
-})();
-
-/* ---------- Picture slots: a real file replaces the frame ---------- */
-document.querySelectorAll(".ph[data-video]").forEach((fig) => {
-  const v = document.createElement("video");
-  v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("aria-label", fig.querySelector("span")?.textContent || "");
-  for (const [ext, type] of [["webm", "video/webm"], ["mp4", "video/mp4"]]) { const src = document.createElement("source"); src.src = `${fig.dataset.video}.${ext}`; src.type = type; v.appendChild(src); }
-  v.addEventListener("loadeddata", () => { fig.replaceChildren(v); fig.classList.add("has"); v.play().catch(() => {}); });
-});
-document.querySelectorAll(".ph[data-img]").forEach((fig) => {
-  const img = new Image();
-  img.onload = () => {
-    const label = fig.querySelector("span");
-    img.alt = label ? label.textContent : "";
-    fig.replaceChildren(img);
-    fig.classList.add("has");
-  };
-  img.src = fig.dataset.img;
-});
-
-/* ---------- Releases, read live from GitHub. Main releases only. ---------- */
-const REPO = "raincandyfx/rainium", RELEASES = `https://github.com/${REPO}/releases`;
-const JAR = /^rainium-([^+]+)\+([0-9][0-9.]*)\.jar$/;
-const PAPER = /^rainium-paper-([0-9][^+]*)\.jar$/;
-let REL = [];
-
-fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`)
-  .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-  .then(render)
-  .catch(() => {
-    $("status").textContent = "Version details didn't load. The button still gets the latest release.";
-    $("relStatus").innerHTML = `Releases didn't load. See them on <a href="${RELEASES}">GitHub</a>.`;
-  });
-
-function render(releases) {
-  const ALL = releases.filter((r) => !r.draft).flatMap((r) => (r.assets || []).filter((a) => JAR.test(a.name) || PAPER.test(a.name)));
-  REL = releases.filter((r) => !r.draft && !r.prerelease).map((r) => {
-    const jar = (r.assets || []).find((a) => JAR.test(a.name));
-    if (!jar) return null;
-    const [, version, mc] = jar.name.match(JAR);
-    return { r, jar, version, mc, date: new Date(r.published_at) };
-  }).filter(Boolean).sort((a, b) => b.date - a.date);
-  if (!REL.length) { $("relStatus").innerHTML = `Nothing released yet.`; return; }
-
-  // The dropdown: one entry per Minecraft version. Each uses the newest main release for that
-  // version, or the newest dev build when no main release supports it yet.
-  const mcCmp = (a, b) => { const p = a.split(".").map(Number), q = b.split(".").map(Number);
-    for (let i = 0; i < Math.max(p.length, q.length); i++) if ((p[i] || 0) !== (q[i] || 0)) return (q[i] || 0) - (p[i] || 0); return 0; };
-  const builds = releases.filter((r) => !r.draft).flatMap((r) => (r.assets || []).filter((a) => JAR.test(a.name)).map((jar) => {
-    const [, version, mc] = jar.name.match(JAR);
-    return { r, jar, version, mc, date: new Date(r.published_at), dev: !!r.prerelease };
-  })).sort((a, b) => (a.dev - b.dev) || (b.date - a.date));
-  const DL = [];
-  for (const x of builds) if (!DL.some((d) => d.mc === x.mc)) DL.push(x);
-  DL.sort((a, b) => mcCmp(a.mc, b.mc));
-
-  // The server version: the newest release that has the Paper and Spigot plugin attached
-  // (main release first, otherwise the newest dev build).
-  const srv = releases.filter((r) => !r.draft).map((r) => ({ r, jar: (r.assets || []).find((a) => PAPER.test(a.name)) }))
-    .filter((x) => x.jar).sort((a, b) => (!!a.r.prerelease - !!b.r.prerelease) || (new Date(b.r.published_at) - new Date(a.r.published_at)))[0];
-  if (srv) DL.push({ r: srv.r, jar: srv.jar, version: srv.jar.name.match(PAPER)[1], server: true, date: new Date(srv.r.published_at), dev: !!srv.r.prerelease });
-
-  const latest = REL[0];
-  const showVer = (i) => {
-    const x = DL[i];
-    $("bigVer").textContent = x.version;
-    $("srvNote").hidden = !x.server;
-    if (x.server) $("bigCap").textContent = `${x.dev ? "Dev build of the" : "The"} server plugin, released ${fmtDate(x.date)}`;
-    else $("bigCap").textContent = `${x.r.id === latest.r.id ? "Latest release for" : x.dev ? "Dev build for" : "For"} Minecraft ${x.mc}, released ${fmtDate(x.date)}`;
-    $("betaNote").hidden = !isBeta(x);
-    $("mainDl").href = x.jar.browser_download_url;
-    $("mainDlLabel").textContent = `Download ${x.version}`;
-    $("mainDlSub").textContent = `${x.jar.name}, ${fmtSize(x.jar.size)}`;
-    const n = (v) => v.toLocaleString("en-US");
-    const total = ALL.reduce((t, a) => t + (a.download_count || 0), 0);
-    $("dlCount").hidden = total <= 0;
-    $("dlCount").innerHTML = `<b>${n(total)}</b> download${total === 1 ? "" : "s"}`;
-  };
-  showVer(0);
-  const sel = $("verSel");
-  sel.innerHTML = DL.map((x, i) => `<option value="${i}">${x.server ? "Server (Paper, Spigot)" : esc(x.mc)}</option>`).join("");
-  sel.disabled = DL.length < 2;
-  sel.addEventListener("change", () => showVer(+sel.value));
-
-  $("logList").innerHTML = REL.map((x, i) => `<li><button role="tab" id="tab-${i}" aria-selected="${i === 0}" aria-controls="logDetail" tabindex="${i === 0 ? 0 : -1}" data-i="${i}"><b>${esc(x.version)}${isBeta(x) ? '<em class="bt">Beta</em>' : ""}</b><span>${fmtDate(x.date)}</span></button></li>`).join("");
-  const tabs = [...$("logList").querySelectorAll("button")];
-  tabs.forEach((t) => t.addEventListener("click", () => openRel(+t.dataset.i)));
-  $("logList").addEventListener("keydown", (e) => {
-    const i = tabs.indexOf(document.activeElement);
-    const n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1 }[e.key];
-    if (i < 0 || n === undefined) return;
-    e.preventDefault();
-    const j = (n + tabs.length) % tabs.length;
-    openRel(j); tabs[j].focus();
-  });
-  openRel(0);
-}
-
-function openRel(i) {
-  const x = REL[i];
-  if (i === 0) store.set("rainium-seen", x.version);
-  $("logList").querySelectorAll("button").forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; });
-  $("logDetail").setAttribute("aria-labelledby", "tab-" + i);
-  $("logDetail").innerHTML = `
-    <h2>${esc(x.version)}</h2>
-    <div class="tags">${i === 0 ? '<span class="tag-chip latest">Latest</span>' : ""}${isBeta(x) ? '<span class="tag-chip beta">Beta</span>' : ""}<span class="tag-chip">Minecraft ${esc(x.mc)}</span><span class="tag-chip">${fmtDate(x.date)}</span></div>
-    ${isBeta(x) ? '<p class="beta-note">Rainium is in beta. Settings and features can change between 0.x versions.</p>' : ""}
-    ${x.r.body ? `<div class="md">${md(x.r.body)}</div>` : ""}
-    <a class="get" href="${x.jar.browser_download_url}">Download ${esc(x.jar.name)}</a> <span style="color:var(--grey);font-size:.875rem">${fmtSize(x.jar.size)}</span>`;
-}
-
-function isBeta(x) { return /^0\./.test(x.version); }
-function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function fmtDate(d) { return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
-function fmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
-
-// Release notes come from CHANGELOG.md. Lines about dev builds are left out: the site lists main releases only.
-function md(src) {
-  const inline = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
-  let out = "", depth = 0, para = [];
-  const flush = () => { if (para.length) { out += `<p>${inline(para.join(" "))}</p>`; para = []; } };
-  const listTo = (n) => { while (depth < n) { out += "<ul>"; depth++; } while (depth > n) { out += "</ul>"; depth--; } };
-  for (const raw of src.replace(/\r/g, "").split("\n")) {
-    const line = raw.trimEnd(); let m;
-    if (/dev build/i.test(line) && !/^\s*[-*]\s+\*\*/.test(line)) continue;
-    if ((m = line.match(/^#{1,6}\s+(.*)/))) { flush(); listTo(0); out += `<h4>${inline(m[1])}</h4>`; }
-    else if ((m = line.match(/^(\s*)[-*]\s+(.*)/))) { flush(); listTo(m[1].length >= 2 ? 2 : 1); out += `<li>${inline(m[2])}</li>`; }
-    else if ((m = line.match(/^>\s?(.*)/))) { flush(); listTo(0); out += `<p><em>${inline(m[1])}</em></p>`; }
-    else if (!line.trim()) { flush(); listTo(0); }
-    else { listTo(0); para.push(line.trim()); }
-  }
-  flush(); listTo(0);
-  return out;
-}
-</script>
-
-<script>
-/* ---------- Home: RAINIUM running up the white band ----------
-   The word is measured once the font is in, then drawn as thick as the band is wide at the bottom and the full height of
-   the page, upright; the band's slope cuts into it towards the top. */
-(function fitName() {
-  const svg = document.getElementById("sname");
-  if (!svg) return;
-  const strip = svg.parentElement;
-  const fit = () => {
-    const text = svg.querySelector("text:not(.echo)");
-    const box = text.getBBox();
-    const W = strip.clientWidth, H = strip.clientHeight;
-    if (!box.width || !W) return;
-    const cs = getComputedStyle(text), ctx = document.createElement("canvas").getContext("2d");
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} 100px ${cs.fontFamily}`;
-    const m = ctx.measureText("RAINIUM");
-    const A = m.actualBoundingBoxAscent || 72, D = m.actualBoundingBoxDescent || 0;
-    const pad = W * 0.05, thick = W - 2 * pad, len = H - 2 * pad;
-    // rotate(-90): the word's length runs up the page, its letter height across the band
-    svg.setAttribute("viewBox", `${-A} ${-(box.x + box.width)} ${A + D} ${box.width}`);
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.style.left = pad + "px"; svg.style.top = pad + "px";
-    svg.style.width = thick + "px"; svg.style.height = len + "px";
-  };
-  fit();
-  addEventListener("resize", fit);
-  if (document.fonts) document.fonts.ready.then(fit);
-})();
-</script>
-
-<script>
-/* ---------- Home: characters recorded in game, as a gallery that goes round and round ----------
-   Each clip lives in hero/<id>/ and is made by hero/tools/make_loop.py from an in-game recording:
-   clip.mp4 / clip.webm play a looping stretch of the recording in real time, with the picture in the
-   top half and its transparency in the bottom half (so it works in every browser); WebGL puts them back together.
-   If video or WebGL isn't available, 00–31.webp cross-fade instead.
-   w/h: the clip's size (as printed by make_loop.py). Optional: k scales it on screen, x/y place its centre (0–1 of the area).
-   A visitor gets a random one; the arrows step through the rest. */
-const CLIPS = [
-  { id: "halo", w: 770, h: 1078, f: 1056, mid: 686, k: 0.773, t: 5.5, label: "A player wearing the Gold halo" },
-  { id: "wings", w: 662, h: 1142, f: 1127, k: 1.07, t: 6.4, label: "A player with dark red wings" },
-  { id: "pod", w: 786, h: 1064, f: 1051, k: 0.896, t: 11.5, label: "A player with a floating robot pod" },
-  { id: "spear", w: 992, h: 1054, f: 944, k: 0.946, t: 3.2, label: "A player holding a long red spear" },
-  { id: "doll", w: 1000, h: 1140, f: 1085, k: 0.868, t: 10.3, label: "A player with a small doll sitting on their head" },
-];
-// f: the row the feet stand on (in the clip's pixels); every character's feet are lined up on the same line.
-// k: sizes each clip so the distance from the feet to the top of the head is the same for every character
-// (so heads line up too, even when the legs are bent); halo and spear are then at 0.75 of that. mid: instead of standing on the feet line, put this row
-// (halfway between head and feet) halfway up the others.
-// The doll is the reference: from the top of its plush to its feet it is as tall as the menu (Features to Questions).
-// s: playback speed (1 = as recorded, the default). t: loop length in seconds (default 8), for pacing the still-picture fallback.
-window.startHero = (function () {
-  let started = false;
-  const onHome = () => document.body.dataset.page === "home" && !document.hidden;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let host, hero, stage, back, front, canvas, gl, video, cur = 0, mode = "video";
-  let fb = null; // the running still-picture fallback, if any
-
-  // Size and place the current clip: one scale for all of them, feet on the same line.
-  const FEET = 0.9; // where the feet stand, as a share of the area's height
-  const HEAD = 764; // feet to top of head, in the units k is measured against
-  const DOLL_TALL = 1005; // the doll clip from the top of the plush to the feet, in its pixels
-  function layout() {
-    const c = CLIPS[cur], W = hero.clientWidth, H = hero.clientHeight;
-    const items = document.querySelectorAll(".menu li");
-    const span = items.length ? items[items.length - 1].getBoundingClientRect().bottom - items[0].getBoundingClientRect().top : H * 0.6;
-    const doll = CLIPS.find((d) => d.id === "doll");
-    const s = span / (DOLL_TALL * (doll ? doll.k : 1)) * (c.k || 1);
-    const w = c.w * s, h = c.h * s, left = W * (c.x ?? 0.5) - w / 2;
-    const unit = s / (c.k || 1); // the shared feet-to-head height is HEAD of these units for every clip
-    const top = c.mid != null ? H * FEET - (HEAD / 2) * unit - c.mid * s : H * FEET - (c.f ?? c.h) * s;
-    for (const el of [canvas, back, front]) {
-      if (!el) continue;
-      el.style.left = left + "px"; el.style.top = top + "px"; el.style.width = w + "px"; el.style.height = h + "px";
-    }
-  }
-
-  function setupGL() {
-    canvas = document.createElement("canvas");
-    gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
-    if (!gl) return false;
-    const vs = "attribute vec2 p; varying vec2 uv; void main(){ uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }";
-    const fs = "precision mediump float; varying vec2 uv; uniform sampler2D t; void main(){ vec3 c = texture2D(t, vec2(uv.x, uv.y * 0.5)).rgb; float a = texture2D(t, vec2(uv.x, 0.5 + uv.y * 0.5)).r; gl_FragColor = vec4(c * a, a); }";
-    const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; };
-    const prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "p");
-    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.clearColor(0, 0, 0, 0);
-
-    video = document.createElement("video");
-    video.muted = true; video.loop = true; video.playsInline = true; video.preload = "auto";
-    video.setAttribute("muted", ""); video.setAttribute("playsinline", "");
-    video.addEventListener("loadedmetadata", () => { video.playbackRate = CLIPS[cur].s || 1; });
-    const draw = () => {
-      if (video.readyState < 2) return;
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    };
-    const loop = () => { draw(); schedule(); };
-    const schedule = () => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(loop) : requestAnimationFrame(loop));
-    video.addEventListener("loadeddata", () => { draw(); reveal(); if (!still) { schedule(); sync(); } });
-    video.addEventListener("error", () => { if (mode === "video") { mode = "stills"; host.classList.remove("video"); load(); } });
-    stage.prepend(canvas);
-    return true;
-  }
-  const sync = () => {
-    if (mode !== "video" || still) return;
-    onHome() ? video.play().catch(() => {}) : video.pause();
-  };
-  const mp4 = () => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640028"');
-
-  function reveal() {
-    hero.classList.add("has-model");
-    host.classList.remove("out");
-  }
-
-  // Still pictures, cross-faded in a loop
-  function stills(c) {
-    const N = 32, STEP = (c.t || 8) * 1000 / N / (c.s || 1), token = {};
-    fb = token;
-    const order = [...Array(N).keys()]; // the clips loop, so the stills do too
-    const frames = [];
-    for (let i = 0; i < N; i++) {
-      const im = new Image();
-      im.onload = () => { if (i === 0 && fb === token) { back.src = im.src; front.style.opacity = 0; reveal(); } };
-      im.src = `hero/${c.id}/${String(i).padStart(2, "0")}.webp`;
-      frames.push(im);
-    }
-    if (still) return;
-    let i = 0, t0 = 0;
-    const loaded = (k) => frames[k].complete && frames[k].naturalWidth > 0;
-    const at = (k) => frames[order[k % order.length]];
-    function tick(now) {
-      if (fb !== token) return;
-      requestAnimationFrame(tick);
-      if (!onHome()) { t0 = 0; return; }
-      const next = (i + 1) % order.length;
-      if (!loaded(order[i]) || !loaded(order[next])) return;
-      if (!t0) { t0 = now; back.src = at(i).src; front.src = at(next).src; }
-      const u = (now - t0) / STEP;
-      if (u >= 1) { i = next; t0 = now; back.src = at(i).src; front.src = at(i + 1).src; front.style.opacity = 0; return; }
-      front.style.opacity = u;
-    }
-    requestAnimationFrame(tick);
-  }
-
-  // Download every clip once (the current one first) and play them from memory, so the arrows switch instantly
-  const ready = {};
-  const clipUrl = (c) => `hero/${c.id}/clip.${mp4() ? "mp4" : "webm"}`;
-  async function preload() {
-    const order = CLIPS.map((_, i) => CLIPS[(cur + i) % CLIPS.length]);
-    const extra = [`img/particles.${mp4() ? "mp4" : "webm"}`];
-    const total = order.length + extra.length;
-    let done = 0;
-    const tick = () => { done++; window.loadProgress = done / total; document.dispatchEvent(new Event("rainium-load")); };
-    for (const c of order) {
-      try { const r = await fetch(clipUrl(c)); if (r.ok) ready[c.id] = URL.createObjectURL(await r.blob()); } catch (e) {}
-      tick();
-    }
-    for (const u of extra) { try { await (await fetch(u)).blob(); } catch (e) {} tick(); }
-    for (const u of ["img/glow.png", "img/textures.png", "img/hero.png"]) { const im = new Image(); im.src = u; }
-  }
-
-  function load() {
-    const c = CLIPS[cur];
-    host.setAttribute("aria-label", c.label);
-    fb = null;
-    if (mode === "video") {
-      canvas.width = c.w; canvas.height = c.h; gl.viewport(0, 0, c.w, c.h);
-      video.defaultPlaybackRate = c.s || 1;
-      video.src = ready[c.id] || clipUrl(c);
-      video.load();
-    } else {
-      stills(c);
-    }
-    layout();
-  }
-
-  // Step to another clip: slide the current one out, swap, and fade the new one in when it's ready
-  let busy = false;
-  function go(dir) {
-    if (busy) return;
-    busy = true;
-    host.style.setProperty("--dx", (dir > 0 ? -40 : 40) + "px");
-    host.classList.add("out");
-    setTimeout(() => {
-      cur = (cur + dir + CLIPS.length) % CLIPS.length;
-      host.style.setProperty("--dx", (dir > 0 ? 40 : -40) + "px");
-      load();
-      busy = false;
-    }, still ? 0 : 230);
-  }
-
-  return function startHero() {
-    if (started || !CLIPS.length) return;
-    started = true;
-    host = document.getElementById("heroModel"); hero = document.getElementById("hero");
-    stage = host.querySelector(".stage"); back = host.querySelector(".b"); front = host.querySelector(".f");
-    cur = Math.floor(Math.random() * CLIPS.length);
-    let ok = false;
-    try { ok = setupGL(); } catch (e) { ok = false; }
-    if (ok) host.classList.add("video"); else { mode = "stills"; canvas = null; }
-    host.classList.add("out");
-    load();
-    window.heroPreload = mode === "video" ? preload() : Promise.resolve();
-    addEventListener("resize", layout);
-    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["data-page"] });
-    document.addEventListener("visibilitychange", sync);
-    if (CLIPS.length > 1) {
-      const prev = document.getElementById("heroPrev"), next = document.getElementById("heroNext");
-      prev.hidden = next.hidden = false;
-      prev.addEventListener("click", () => go(-1));
-      next.addEventListener("click", () => go(1));
-    }
-  };
-})();
-// Start straight away, even behind the intro, so the first character is loaded and the rest download while it shows
-window.startHero();
-
-/* ---------- Intro: any click or key slides the white page away to reveal the home page ---------- */
-(function () {
-  const html = document.documentElement, intro = document.getElementById("intro");
-  if (!html.classList.contains("intro-on")) return;
-  intro.focus({ preventScroll: true });
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let started = false, loaded = false;
-  // A short wait first, so every clip is already in memory when the page opens
-  const t0 = performance.now(), bar = intro.querySelector(".intro-load");
-  const paint = () => bar.style.setProperty("--p", window.loadProgress || 0.05);
-  document.addEventListener("rainium-load", paint); paint();
-  const open = () => {
-    if (loaded) return;
-    loaded = true; intro.classList.remove("loading");
-  };
-  Promise.race([window.heroPreload || Promise.resolve(), new Promise((r) => setTimeout(r, 12000))])
-    .then(() => setTimeout(open, Math.max(0, 700 - (performance.now() - t0))));
-  const go = (e) => {
-    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
-    if (started || !loaded) return;
-    started = true;
-    removeEventListener("keydown", go, true);
-    html.classList.remove("intro-on");
-    if (window.musicStart) window.musicStart();
-    try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
-    window.startHero();
-    if (still) return;
-    intro.classList.add("panning");
-    setTimeout(() => intro.classList.remove("panning"), 850);
-  };
-  intro.addEventListener("pointerdown", go);
-  addEventListener("keydown", go, true);
-})();
-
-/* ---------- Features: the first and last tiles play the recorded clips ----------
-   Same clip files as the home gallery (picture on top, transparency below). Each frame is put back together on a small canvas.
-   Only runs while the Features page is showing. */
-(function () {
-  const webm = !!document.createElement("video").canPlayType('video/webm; codecs="vp9"');
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const items = [...document.querySelectorAll("#pg-features .ph[data-clips]")].map((fig) => {
-    const parts = fig.dataset.clips.split(",").map((id) => CLIPS.find((c) => c.id === id)).filter(Boolean).map((c) => {
-      const cv = document.createElement("canvas");
-      cv.setAttribute("role", "img"); cv.setAttribute("aria-label", c.label);
-      const v = document.createElement("video");
-      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none";
-      return { c, cv, v, ctx: cv.getContext("2d"), off: document.createElement("canvas"), failed: false };
-    });
-    fig.replaceChildren(...parts.map((p) => p.cv));
-    fig.classList.add("clips");
-    return { fig, parts, w: 0, h: 0, loaded: false };
-  });
-  if (!items.length) return;
-
-  const fallback = (p) => {
-    p.failed = true;
-    const img = new Image();
-    img.onload = () => p.ctx.drawImage(img, 0, 0, p.cv.width, p.cv.height);
-    img.src = `hero/${p.c.id}/00.webp`;
-  };
-  // Show each character from the top of the head down to its middle: the middle sits on the bottom edge of the frame
-  // and the head pokes out above the top. Halo and spear lose their 0.75 here so the pair matches.
-  const FADE = 0.32;           // the fade at the bottom is this many frame heights tall
-  const SPILL = 1.035;          // the head-to-middle half is this many frame heights tall
-  const XS = { 1: [0.5], 2: [0.3, 0.72] };
-  const size = (it) => {
-    const W = it.fig.clientWidth, H = it.fig.clientHeight;
-    if (!W || !H || (W === it.w && H === it.h)) return;
-    it.w = W; it.h = H;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2), xs = XS[it.parts.length] || XS[1];
-    it.parts.forEach((p, i) => {
-      const c = p.c, kb = /^(halo|spear)$/.test(c.id) ? c.k / 0.75 : c.k, tall = 764 / kb;
-      const mid = c.mid ?? (c.f - tall / 2), u = (H * SPILL) / (tall / 2);
-      const cssW = c.w * u, cssH = c.h * u;
-      p.cv.width = Math.max(1, Math.round(cssW * dpr)); p.cv.height = Math.max(1, Math.round(cssH * dpr));
-      Object.assign(p.cv.style, { width: cssW + "px", height: cssH + "px", left: (W * (xs[i] ?? 0.5) - cssW / 2) + "px", top: (H - mid * u) + "px", zIndex: c.id === "halo" ? 2 : 1 });
-      // Fade out over the last stretch before the crop line (the character's middle) instead of cutting hard
-      const a = Math.max(0, (mid * u - FADE * H) / cssH * 100), z = mid * u / cssH * 100;
-      p.cv.style.webkitMaskImage = p.cv.style.maskImage = `linear-gradient(to bottom, #000 ${a}%, transparent ${z}%)`;
-      if (p.failed) fallback(p);
-    });
-  };
-  const draw = (p) => {
-    const v = p.v, w = p.cv.width, h = p.cv.height;
-    if (p.failed || v.readyState < 2) return;
-    const o = p.off;
-    if (o.width !== w || o.height !== h * 2) { o.width = w; o.height = h * 2; }
-    const octx = o.getContext("2d", { willReadFrequently: true });
-    octx.drawImage(v, 0, 0, w, h * 2);
-    const src = octx.getImageData(0, 0, w, h * 2).data, out = p.ctx.createImageData(w, h), d = out.data, n = w * h * 4;
-    for (let i = 0; i < n; i += 4) { d[i] = src[i]; d[i + 1] = src[i + 1]; d[i + 2] = src[i + 2]; d[i + 3] = src[n + i]; }
-    p.ctx.putImageData(out, 0, 0);
-  };
-  const load = (it) => {
-    it.loaded = true;
-    for (const p of it.parts) {
-      p.v.addEventListener("error", () => fallback(p));
-      p.v.addEventListener("loadeddata", () => draw(p));
-      p.v.preload = "auto"; p.v.src = `hero/${p.c.id}/clip.${document.createElement("video").canPlayType('video/mp4; codecs="avc1.640028"') ? "mp4" : "webm"}`;
-    }
-  };
-  const tick = () => {
-    const on = document.body.dataset.page === "features" && !document.hidden;
-    for (const it of items) {
-      if (on) { size(it); if (!it.loaded) load(it); }
-      for (const p of it.parts) {
-        if (!it.loaded || p.failed) continue;
-        if (on && !still) { if (p.v.paused) p.v.play().catch(() => {}); draw(p); }
-        else if (!p.v.paused) p.v.pause();
-      }
-    }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-})();
-
-/* ---------- Guide: a YouTube video. Put the video's ID here (the part after v= in its address) and the button starts working.
-   Nothing from YouTube loads until someone presses play, and it uses the no-cookie embed. ---------- */
-(function () {
-  const GUIDE_VIDEO = "";
-  const box = document.getElementById("guideVid"), btn = document.getElementById("guidePlay"), cap = document.getElementById("guideCap");
-  if (!GUIDE_VIDEO) return;
-  btn.disabled = false; btn.setAttribute("aria-label", "Play the guide video"); cap.textContent = "Play the guide video";
-  btn.addEventListener("click", () => {
-    if (window.musicPause) window.musicPause();
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(GUIDE_VIDEO)}?autoplay=1&rel=0`;
-    f.title = "Rainium guide video"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
-    box.replaceChildren(f); box.classList.add("has");
-  });
-})();
-
-/* ---------- Music: starts on the first click or key (the intro one), then plays on every page ---------- */
-(function () {
-  const SONG = "https://soundcloud.com/asfsdfgj/color-your-night";
-  const box = document.getElementById("music"), btn = document.getElementById("musBtn"), frame = document.getElementById("musFrame");
-  const nameEl = document.getElementById("musName"), sub = document.getElementById("musSub"), bar = document.getElementById("musBar");
-  let w = null, ready = false, wantPlay = false, touched = false;
-
-  const paint = (on) => { box.dataset.playing = on; btn.setAttribute("aria-pressed", on); btn.setAttribute("aria-label", on ? "Pause music" : "Play music"); sub.textContent = on ? "Playing" : "Paused"; };
-  const VOL = 25; // percent of full volume
-  const play = () => { wantPlay = true; if (w && ready) { w.setVolume(VOL); w.play(); } };
-  const pause = () => { wantPlay = false; if (w && ready) w.pause(); paint(false); };
-
-  const load = document.createElement("script");
-  load.src = "https://w.soundcloud.com/player/api.js";
-  load.onload = () => {
-    frame.src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent(SONG) + "&auto_play=false&hide_related=true&show_comments=false&show_user=false&visual=false";
-    w = SC.Widget(frame);
-    w.bind(SC.Widget.Events.READY, () => {
-      ready = true; box.hidden = false;
-      w.setVolume(VOL);
-      w.getCurrentSound((s) => { if (s && s.title) nameEl.firstChild.textContent = s.title; });
-      if (wantPlay) w.play();
-    });
-    w.bind(SC.Widget.Events.PLAY, () => w.setVolume(VOL));
-    w.bind(SC.Widget.Events.PLAY, () => paint(true));
-    w.bind(SC.Widget.Events.PAUSE, () => paint(false));
-    w.bind(SC.Widget.Events.PLAY_PROGRESS, (e) => bar.style.setProperty("--v", Math.round(e.relativePosition * 100) + "%"));
-    w.bind(SC.Widget.Events.FINISH, () => { w.seekTo(0); w.play(); });
-  };
-  document.head.appendChild(load);
-
-  btn.addEventListener("click", () => { touched = true; box.dataset.playing === "true" ? pause() : play(); });
-
-  // First interaction anywhere (the intro screen, or the page itself when a link skips the intro) starts it
-  const first = (e) => {
-    if (touched) return;
-    touched = true;
-    removeEventListener("pointerdown", first, true); removeEventListener("keydown", first, true);
-    if (e.target.closest && e.target.closest("#music")) return;
-    play();
-  };
-  addEventListener("pointerdown", first, true);
-  addEventListener("keydown", first, true);
-  window.musicStart = () => first({ target: document });
-  window.musicPause = pause;
-})();
-
-/* ---------- Keep casual visitors from right-clicking or opening the source/devtools.
-   This is a deterrent, not real protection: anyone who knows the Network tab or
-   view-source: still gets the page, and the repo is public anyway. ---------- */
-(function () {
-  addEventListener("contextmenu", (e) => e.preventDefault());
-  addEventListener("keydown", (e) => {
-    const k = e.key.toLowerCase();
-    const blocked =
-      k === "f12" ||
-      (e.ctrlKey && !e.altKey && k === "u") ||
-      ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(k));
-    if (blocked) e.preventDefault();
-  });
-})();
-</script>
+<script src="site.js"></script>
 </body>
 </html>

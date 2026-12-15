@@ -3,6 +3,11 @@
 // GET /api/hasjoined?username=<name>&serverId=<id>  ->  {"status": <Mojang's HTTP status>, "id": "<uuid>"|null, "name": ...}
 export default async function handler(req, res) {
   res.setHeader("cache-control", "no-store");
+  if (req.method !== "GET") {
+    res.setHeader("allow", "GET");
+    res.status(405).json({ error: "method not allowed" });
+    return;
+  }
   const username = String(req.query.username || ""), serverId = String(req.query.serverId || "");
   if (!/^[A-Za-z0-9_]{1,16}$/.test(username) || !/^[A-Za-z0-9-]{1,64}$/.test(serverId)) {
     res.status(400).json({ error: "bad request" });
