@@ -57,13 +57,13 @@ public class SiteShots implements FabricClientGameTest {
                 ly.enabled = true;
                 ly.demo = true;
                 ly.video = true;
-                ly.placement = 0;
+                ly.placement = 2;   // Scatter: lines appear around the crosshair and stay where they landed
             });
             ctx.waitTicks(40);
-            for (int i = 0; i < 12; i++) { ctx.takeScreenshot("lyrics_first_" + i); ctx.waitTicks(25); }
+            for (int i = 0; i < 12; i++) { ctx.takeScreenshot("scatter_first_" + i); ctx.waitTicks(25); }
             ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
             ctx.waitTicks(10);
-            for (int i = 0; i < 12; i++) { ctx.takeScreenshot("lyrics_third_" + i); ctx.waitTicks(25); }
+            for (int i = 0; i < 12; i++) { ctx.takeScreenshot("scatter_third_" + i); ctx.waitTicks(25); }
         }
     }
 
