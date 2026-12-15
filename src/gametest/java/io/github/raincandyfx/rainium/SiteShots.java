@@ -51,23 +51,39 @@ public class SiteShots implements FabricClientGameTest {
             ctx.takeScreenshot("reactions_action");
             ctx.setScreen(() -> null);
 
-            // Lyrics: the built-in demo song (15 s, four lines), as a music video in front of you
+            // Lyrics in Scatter mode: two lines, one on each side. Each line lands near where you look when it
+            // starts, so look left for the first line (demo song 0 s) and right for the second (3.4 s), then face
+            // forward again for the picture.
+            float[] yaw0 = new float[1];
             ctx.runOnClient(mc -> {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                yaw0[0] = mc.player.getYRot();
+                look(mc, yaw0[0] - 24);
                 LayerConfig.LyricsSettings ly = RainiumClient.ASSETS.editable().lyrics;
-                ly.enabled = true;
-                ly.demo = true;
-                ly.video = true;
-                ly.placement = 2;   // Scatter: lines appear around the crosshair and stay where they landed
-                ly.scatterSpreadPct = 190;
+                ly.placement = 2;
+                ly.scatterSpreadPct = 35;
                 ly.sizePct = 150;
-                ly.scatterFadeSecs = 4.0;   // the last line stays readable while the next one types in
+                ly.scatterFadeSecs = 4.0;
                 ly.scatterShrink = false;
+                ly.video = true;
+                ly.demo = true;
+                ly.enabled = true;   // the demo song starts on the next tick, at 0 s
             });
-            ctx.waitTicks(40);
-            ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
-            ctx.waitTicks(10);
-            for (int i = 0; i < 40; i++) { ctx.takeScreenshot("scatter_" + i); ctx.waitTicks(8); }
+            ctx.waitTicks(58);   // 2.9 s
+            ctx.runOnClient(mc -> look(mc, yaw0[0] + 24));
+            ctx.waitTicks(16);   // 3.7 s: the second line has started
+            ctx.runOnClient(mc -> look(mc, yaw0[0]));
+            for (int i = 0; i < 24; i++) { ctx.takeScreenshot("scatter_" + i); ctx.waitTicks(5); }
         }
+    }
+
+    private static void look(Minecraft mc, float yaw) {
+        mc.player.setYRot(yaw);
+        mc.player.yRotO = yaw;
+        mc.player.setYHeadRot(yaw);
+        mc.player.setYBodyRot(yaw);
+        mc.player.setXRot(0);
+        mc.player.xRotO = 0;
     }
 
     private static void quietTutorial() {
