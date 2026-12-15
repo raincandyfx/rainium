@@ -1,0 +1,46 @@
+name: Site screenshots
+
+# Opens the real editor in a test game and saves screenshots for the website.
+# Runs only on the test/site-shots branch; the pictures and logs are committed to shots/ on that branch.
+on:
+  push:
+    branches: ['test/site-shots']
+    paths-ignore: ['shots/**']
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Display
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri mesa-utils
+      - name: Run the test game
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p shots
+          xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --stacktrace --console=plain 2>&1 | tee shots/gradle.log
+      - name: Keep the pictures
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p shots
+          find build -path '*screenshots*' -name '*.png' -exec cp {} shots/ \; || true
+          for f in $(find build/run -name latest.log); do cp "$f" shots/latest.log; done || true
+          tail -c 400000 shots/gradle.log > shots/gradle.tail.log || true; rm -f shots/gradle.log
+          ls -la shots
+          git config user.name raincandyfx
+          git config user.email 264505937+raincandyfx@users.noreply.github.com
+          git add shots
+          git commit -m "Screenshots from run ${{ github.run_number }}" || exit 0
+          git pull --rebase -q || true
+          git push

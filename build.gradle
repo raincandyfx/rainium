@@ -58,3 +58,14 @@ jar {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
 }
+
+// Client game test that screenshots the editor for the website (test/site-shots branch only).
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'rainium-gametest'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}

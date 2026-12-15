@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "rainium-gametest",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["io.github.raincandyfx.rainium.SiteShots"] },
+  "depends": { "rainium": "*" }
+}
