@@ -58,7 +58,7 @@ public class SiteShots implements FabricClientGameTest {
             ctx.runOnClient(mc -> {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                 yaw0[0] = mc.player.getYRot();
-                look(mc, yaw0[0] - 24);
+                look(mc, yaw0[0] - 40);
                 LayerConfig.LyricsSettings ly = RainiumClient.ASSETS.editable().lyrics;
                 ly.placement = 2;
                 ly.scatterSpreadPct = 35;
@@ -69,9 +69,13 @@ public class SiteShots implements FabricClientGameTest {
                 ly.demo = true;
                 ly.enabled = true;   // the demo song starts on the next tick, at 0 s
             });
-            ctx.waitTicks(58);   // 2.9 s
-            ctx.runOnClient(mc -> look(mc, yaw0[0] + 24));
-            ctx.waitTicks(16);   // 3.7 s: the second line has started
+            ctx.waitTicks(4);
+            ctx.takeScreenshot("turned_left");
+            ctx.waitTicks(54);   // 2.9 s
+            ctx.runOnClient(mc -> look(mc, yaw0[0] + 40));
+            ctx.waitTicks(4);
+            ctx.takeScreenshot("turned_right");
+            ctx.waitTicks(12);   // 3.7 s: the second line has started
             ctx.runOnClient(mc -> look(mc, yaw0[0]));
             for (int i = 0; i < 24; i++) { ctx.takeScreenshot("scatter_" + i); ctx.waitTicks(5); }
         }
