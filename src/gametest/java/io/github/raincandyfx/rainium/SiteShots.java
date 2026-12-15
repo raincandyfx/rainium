@@ -60,6 +60,8 @@ public class SiteShots implements FabricClientGameTest {
                 ly.placement = 2;   // Scatter: lines appear around the crosshair and stay where they landed
                 ly.scatterSpreadPct = 190;
                 ly.sizePct = 150;
+                ly.scatterFadeSecs = 4.0;   // the last line stays readable while the next one types in
+                ly.scatterShrink = false;
             });
             ctx.waitTicks(40);
             ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
