@@ -25,7 +25,7 @@ public class SiteShots implements FabricClientGameTest {
             ctx.setScreen(() -> { RainiumScreen s = new RainiumScreen(); ed.set(s); return s; });
             ctx.waitTicks(10);
             ctx.runOnClient(mc -> {
-                Object host = field(RainiumScreen.class, "tutorialHost").get(ed.get());
+                Object host = get(RainiumScreen.class, "tutorialHost", ed.get());
                 call(host, "ensureParticle");
                 call(host, "ensureHalo");
                 call(host, "selectHalo");
@@ -34,17 +34,17 @@ public class SiteShots implements FabricClientGameTest {
             ctx.waitTicks(60);
             ctx.takeScreenshot("editor");
 
-            ctx.runOnClient(mc -> call(field(RainiumScreen.class, "tutorialHost").get(ed.get()), "openReactions"));
+            ctx.runOnClient(mc -> call(get(RainiumScreen.class, "tutorialHost", ed.get()), "openReactions"));
             ctx.waitTicks(10);
             ctx.runOnClient(mc -> {
                 Screen s = mc.gui.screen();
-                Object host = field(ReactScreen.class, "tourHost").get(s);
+                Object host = get(ReactScreen.class, "tourHost", s);
                 call(host, "enter", "reactExample");
             });
             ctx.waitTicks(40);
             ctx.takeScreenshot("reactions");
             ctx.runOnClient(mc -> {
-                Object host = field(ReactScreen.class, "tourHost").get(mc.gui.screen());
+                Object host = get(ReactScreen.class, "tourHost", mc.gui.screen());
                 call(host, "enter", "selectAction");
             });
             ctx.waitTicks(20);
@@ -53,27 +53,37 @@ public class SiteShots implements FabricClientGameTest {
         }
     }
 
-    private static void quietTutorial() throws Exception {
-        field(Tutorial.class, "done").setBoolean(null, true);
-        try { field(Tutorial.class, "promptedThisSession").setBoolean(null, true); } catch (NoSuchFieldException e) { }
-        Field mode = field(Tutorial.class, "mode");
-        for (Object c : mode.getType().getEnumConstants()) if (((Enum<?>) c).name().equals("NONE")) mode.set(null, c);
+    private static void quietTutorial() {
+        try {
+            field(Tutorial.class, "done").setBoolean(null, true);
+            try { field(Tutorial.class, "promptedThisSession").setBoolean(null, true); } catch (RuntimeException e) { }
+            Field mode = field(Tutorial.class, "mode");
+            for (Object c : mode.getType().getEnumConstants()) if (((Enum<?>) c).name().equals("NONE")) mode.set(null, c);
+        } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
     }
 
-    private static Field field(Class<?> c, String name) throws NoSuchFieldException {
-        Field f = c.getDeclaredField(name);
-        f.setAccessible(true);
-        return f;
+    private static Field field(Class<?> c, String name) {
+        try {
+            Field f = c.getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
+        } catch (NoSuchFieldException e) { throw new RuntimeException(e); }
     }
 
-    private static void call(Object o, String name, Object... args) throws Exception {
-        for (Method m : o.getClass().getInterfaces()[0].getDeclaredMethods()) {
-            if (m.getName().equals(name) && m.getParameterCount() == args.length) {
-                m.setAccessible(true);
-                m.invoke(o, args);
-                return;
+    private static Object get(Class<?> c, String name, Object o) {
+        try { return field(c, name).get(o); } catch (IllegalAccessException e) { throw new RuntimeException(e); }
+    }
+
+    private static void call(Object o, String name, Object... args) {
+        try {
+            for (Method m : o.getClass().getInterfaces()[0].getDeclaredMethods()) {
+                if (m.getName().equals(name) && m.getParameterCount() == args.length) {
+                    m.setAccessible(true);
+                    m.invoke(o, args);
+                    return;
+                }
             }
-        }
-        throw new NoSuchMethodException(name);
+        } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        throw new RuntimeException("no method " + name);
     }
 }
